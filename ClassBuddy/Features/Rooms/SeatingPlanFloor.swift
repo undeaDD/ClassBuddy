@@ -320,3 +320,53 @@ struct SeatingPlanCanvas: View {
             }
     }
 }
+
+/// PDF des Grundrisses mit Sitzplan (A4 quer), immer im hellen Erscheinungsbild. Raumfläche ohne Füllung
+/// (spart Tinte); unten eine Fußzeile mit App-Icon, Name und Version, damit Empfänger die App finden.
+enum SeatingPlanPDF {
+    static func make(shapes: [RoomShape], subtitle: String, occupants: [UUID: Student], teacher: TeacherProfile? = nil) -> URL? {
+        let page = CGSize(width: 842, height: 595)
+        let content = VStack(alignment: .leading, spacing: 12) {
+            Text("Sitzplan").font(.title.bold())
+            Text(subtitle).font(.title3).foregroundStyle(.secondary)
+            SeatingPlanFloor(
+                shapes: shapes, occupants: occupants, teacher: teacher, padding: 8, background: .white, fillsOutline: false
+            )
+            footer
+        }
+        .padding(36)
+        .frame(width: page.width, height: page.height, alignment: .topLeading)
+        .background(.white)
+        .environment(\.colorScheme, .light)
+
+        let fileName = subtitle.replacingOccurrences(of: "/", with: "-")
+        let url = URL.temporaryDirectory.appending(path: loc("Sitzplan \(fileName).pdf"))
+        let renderer = ImageRenderer(content: content)
+        var box = CGRect(origin: .zero, size: page)
+        renderer.render { _, draw in
+            guard let pdf = CGContext(url as CFURL, mediaBox: &box, nil) else { return }
+            pdf.beginPDFPage(nil)
+            draw(pdf)
+            pdf.endPDFPage()
+            pdf.closePDF()
+        }
+        return FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) ? url : nil
+    }
+
+    static var footer: some View {
+        HStack(spacing: 8) {
+            Image(.mascotHello)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 18, height: 18)
+            Text("ClassBuddy \(AppInfo.shortVersion)")
+                .fontWeight(.semibold)
+            Text(AppInfo.shareURL.absoluteString.replacingOccurrences(of: "https://", with: ""))
+            Spacer()
+            Text("Mit ❤️ gemacht von Devsforge.de")
+        }
+        .font(.caption2)
+        .foregroundStyle(.secondary)
+        .padding(.top, 4)
+    }
+}

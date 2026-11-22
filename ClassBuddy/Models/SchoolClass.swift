@@ -48,6 +48,10 @@ final class SchoolClass {
     @Relationship(deleteRule: .cascade, inverse: \Assessment.schoolClass)
     var assessments: [Assessment] = []
 
+    /// Sitzplan-Versionen der Klasse in allen Räumen.
+    @Relationship(deleteRule: .cascade, inverse: \SeatingPlanVersion.schoolClass)
+    var seatingPlans: [SeatingPlanVersion] = []
+
     /// Reihenfolge der Übersichts-Kacheln (Kachel-IDs, siehe `DashboardView`).
     var dashboardOrder: [String] = []
     /// Ausgeblendete Übersichts-Kacheln (nur im Anordnen-Modus sichtbar).

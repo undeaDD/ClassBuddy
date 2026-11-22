@@ -86,7 +86,11 @@ struct RootView: View {
             #endif
             // Toasts über allem, auch über der Sperre (z. B. Fehlermeldungen beim Entsperren).
             .overlay(alignment: .top) { ToastOverlay() }
-            .task { RoomDemo.createIfNeeded(in: modelContext) }
+            .task {
+                // Ältere Daten zuerst umstellen (Grundrisse, Sitzplan-Versionen), dann das Demo-Klassenzimmer.
+                SeatingPlanMigration.run(in: modelContext)
+                RoomDemo.createIfNeeded(in: modelContext)
+            }
             .background { WidgetScheduleSync() }
             #if DEBUG
             .task { ScreenshotMode.prepare(app: app, context: modelContext, settings: settings, purchases: purchases) }

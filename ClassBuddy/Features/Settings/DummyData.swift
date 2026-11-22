@@ -163,16 +163,17 @@ enum DummyData {
         let demoName = loc("Demo-Klassenzimmer")
         let needed = students.map(\.count).max() ?? 0
         let rooms = (try? context.fetch(FetchDescriptor<Room>())) ?? []
-        let room = rooms.first { $0.name == demoName && SeatingPlan.tables(in: $0).count >= needed } ?? {
+        let room = rooms.first { $0.name == demoName && $0.seatCount >= needed } ?? {
             let room = Room(id: roomID, name: loc("Testraum 101"), subtitle: loc("Testdaten"), category: .classroom)
             context.insert(room)
             room.replaceElements(with: RoomDemo.shapes, in: context)
             return room
         }()
-        let tables = SeatingPlan.tables(in: room)
         for classStudents in students {
-            for (student, table) in zip(classStudents, tables) {
-                SeatingPlan.assign(student, to: table, in: context)
+            guard let schoolClass = classStudents.first?.schoolClass else { continue }
+            let version = SeatingPlanVersions.ensureActive(in: room, schoolClass: schoolClass, context: context)
+            for (student, table) in zip(classStudents, SeatingPlan.tables(in: version.effectiveLayout)) {
+                SeatingPlan.assign(student, to: table, in: version, context: context)
             }
         }
         // Jede fünfte Stunde ohne Raum (zum Vergleich).

@@ -254,13 +254,13 @@ struct RoomTests {
     @Test("Room speichert Elemente in Zeichenreihenfolge und zählt Tische als Plätze")
     func model() throws {
         let container = try ModelContainer(
-            for: Room.self, RoomElement.self,
+            for: Room.self, RoomLayout.self, RoomElement.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         let context = ModelContext(container)
         let room = Room(name: "R 204", subtitle: "Physikraum", category: .specialist, assignments: ["Physik"])
         context.insert(room)
-        room.elements = [
+        room.ensureStandardLayout(in: context).elements = [
             RoomElement(kind: .table, points: Self.rect(1, 1, 1, 1), order: 2),
             RoomElement(kind: .outline, points: Self.rect(0, 0, 4, 4), order: 0),
             RoomElement(kind: .table, points: Self.rect(2, 1, 1, 1), order: 1),

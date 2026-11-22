@@ -102,14 +102,48 @@ extension Assessment: SyncCodable {
     }
 }
 
+extension SeatingPlanVersion: SyncCodable {
+    struct Payload: Codable {
+        var name: String
+        var note: String
+        var isActive: Bool
+        var createdAt: Date
+        var room: String?
+        var schoolClass: String?
+        var layout: String?
+    }
+
+    var payload: Payload {
+        Payload(
+            name: name, note: note, isActive: isActive, createdAt: createdAt,
+            room: room?.syncID, schoolClass: schoolClass?.syncID, layout: layout?.syncID
+        )
+    }
+
+    static func makeEmpty(syncID: String) -> SeatingPlanVersion? {
+        UUID(syncID: syncID).map { SeatingPlanVersion(id: $0, name: "") }
+    }
+
+    func apply(_ payload: Payload, references: SyncReferences) {
+        name = payload.name
+        note = payload.note
+        isActive = payload.isActive
+        createdAt = payload.createdAt
+        room = references.find(payload.room)
+        schoolClass = references.find(payload.schoolClass)
+        layout = references.find(payload.layout)
+    }
+}
+
 extension SeatAssignment: SyncCodable {
     struct Payload: Codable {
         var element: String?
         var student: String?
+        var version: String?
         var createdAt: Date
     }
 
-    var payload: Payload { Payload(element: element?.syncID, student: student?.syncID, createdAt: createdAt) }
+    var payload: Payload { Payload(element: element?.syncID, student: student?.syncID, version: version?.syncID, createdAt: createdAt) }
 
     static func makeEmpty(syncID: String) -> SeatAssignment? {
         UUID(syncID: syncID).map { SeatAssignment(id: $0, element: nil, student: nil) }
@@ -118,6 +152,7 @@ extension SeatAssignment: SyncCodable {
     func apply(_ payload: Payload, references: SyncReferences) {
         element = references.find(payload.element)
         student = references.find(payload.student)
+        version = references.find(payload.version)
         createdAt = payload.createdAt
     }
 }

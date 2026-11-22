@@ -1462,16 +1462,6 @@
         }
       }
     },
-    "Alle Schüler der Klasse verlieren ihren Platz in diesem Raum." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All students of the class lose their seat in this room."
-          }
-        }
-      }
-    },
     "Alle Schüler mit Geburtstag" : {
       "localizations" : {
         "en" : {
@@ -12381,6 +12371,426 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change"
+          }
+        }
+      }
+    },
+    "%@ angelegt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ created"
+          }
+        }
+      }
+    },
+    "%lld Sitzpläne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld seating plans"
+          }
+        }
+      }
+    },
+    "1 Sitzplan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 seating plan"
+          }
+        }
+      }
+    },
+    "Alle Plätze dieser Version werden freigegeben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All seats in this version will be cleared."
+          }
+        }
+      }
+    },
+    "Alle Schüler der Klasse verlieren ihren Platz in dieser Version." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All students in the class lose their seat in this version."
+          }
+        }
+      }
+    },
+    "Alle Versionen mit diesem Grundriss" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All versions with this floor plan"
+          }
+        }
+      }
+    },
+    "Buddy-Kachel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buddy tile"
+          }
+        }
+      }
+    },
+    "Buddy-Zustand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buddy state"
+          }
+        }
+      }
+    },
+    "Debug" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debug"
+          }
+        }
+      }
+    },
+    "Der Standard erscheint in der Raumübersicht. Zum Löschen nach links wischen: Sitzpläne mit diesem Grundriss wechseln auf den Standard und verlieren ihre Plätze." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The default appears in the room overview. Swipe left to delete: seating plans with this floor plan switch to the default and lose their seats."
+          }
+        }
+      }
+    },
+    "Diesen Grundriss nutzen noch %lld weitere Sitzpläne. „Nur diese Version“ legt einen neuen Grundriss an." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld other seating plans also use this floor plan. \"Only this version\" creates a new floor plan."
+          }
+        }
+      }
+    },
+    "Erstellt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created"
+          }
+        }
+      }
+    },
+    "Geöffnet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open"
+          }
+        }
+      }
+    },
+    "Gilt sofort auf der Übersicht und bleibt bis zum Zurückstellen auf „Echt“." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to the overview right away and stays until set back to \"Real\"."
+          }
+        }
+      }
+    },
+    "Grundriss" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floor plan"
+          }
+        }
+      }
+    },
+    "Grundriss %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floor plan %lld"
+          }
+        }
+      }
+    },
+    "Grundriss wechseln?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change floor plan?"
+          }
+        }
+      }
+    },
+    "Grundriss ändern für" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change floor plan for"
+          }
+        }
+      }
+    },
+    "Grundrisse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floor plans"
+          }
+        }
+      }
+    },
+    "Herbstferien" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autumn holidays"
+          }
+        }
+      }
+    },
+    "Maskottchen-Button" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mascot button"
+          }
+        }
+      }
+    },
+    "Mit einem anderen Grundriss werden alle Plätze dieser Version freigegeben." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choosing another floor plan clears all seats in this version."
+          }
+        }
+      }
+    },
+    "Mit zwei Fingern zoomen, mit einem Finger verschieben, doppelt tippen zum Zurücksetzen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pinch to zoom, drag with one finger to move, double tap to reset."
+          }
+        }
+      }
+    },
+    "Name (z. B. Gruppenarbeit)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name (e.g. Group work)"
+          }
+        }
+      }
+    },
+    "Name des Grundrisses" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Floor plan name"
+          }
+        }
+      }
+    },
+    "Neue Version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Version"
+          }
+        }
+      }
+    },
+    "Neue leere Version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New Empty Version"
+          }
+        }
+      }
+    },
+    "Notiz (optional)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note (optional)"
+          }
+        }
+      }
+    },
+    "Nur diese Version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only This Version"
+          }
+        }
+      }
+    },
+    "Oberfläche" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interface"
+          }
+        }
+      }
+    },
+    "Standard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default"
+          }
+        }
+      }
+    },
+    "Unten rechts über der Tab-Leiste, öffnet dieses Menü." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom right above the tab bar, opens this menu."
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "Version %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %lld"
+          }
+        }
+      }
+    },
+    "Version 1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version 1"
+          }
+        }
+      }
+    },
+    "Version bearbeiten" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit Version"
+          }
+        }
+      }
+    },
+    "Version löschen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete Version"
+          }
+        }
+      }
+    },
+    "Version löschen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete version?"
+          }
+        }
+      }
+    },
+    "Versionen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Versions"
+          }
+        }
+      }
+    },
+    "Wechseln und Plätze freigeben" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change and Clear Seats"
+          }
+        }
+      }
+    },
+    "Weitere Grundrisse entstehen, wenn Sie den Raum aus dem Sitzplan heraus nur für diese Version ändern." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More floor plans are created when you edit the room from the seating plan for this version only."
+          }
+        }
+      }
+    },
+    "„%@“ und alle Plätze darin werden gelöscht." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\"%@\" and all its seats will be deleted."
           }
         }
       }

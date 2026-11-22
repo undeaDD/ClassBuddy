@@ -55,7 +55,7 @@ struct ClassBuddyApp: App {
     private static let container: ModelContainer = {
         let schema = Schema([
             SchoolClass.self, Student.self, Lesson.self, CalendarEntry.self, Holiday.self, DashboardLink.self,
-            Room.self, RoomElement.self, SeatAssignment.self, BoardPhoto.self,
+            Room.self, RoomLayout.self, RoomElement.self, SeatingPlanVersion.self, SeatAssignment.self, BoardPhoto.self,
             Checklist.self, ChecklistCheck.self, SubjectSettings.self, StudentObservation.self, Absence.self,
             Assessment.self, AssessmentResult.self, PeriodGrade.self, DeletedRecord.self,
         ])

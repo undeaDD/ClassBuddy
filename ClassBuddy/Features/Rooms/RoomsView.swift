@@ -152,8 +152,8 @@ struct RoomsView: View {
         copy.equipment = room.equipment
         for other in rooms where other.sortIndex > room.sortIndex { other.sortIndex += 1 }
         modelContext.insert(copy)
-        // Neue IDs: die Kopie hat eigene Tische (ohne Sitzplan).
-        copy.replaceElements(with: room.shapes.map { RoomShape(kind: $0.kind, points: $0.points) }, in: modelContext)
+        // Alle Grundrisse mit neuen IDs: die Kopie hat eigene Tische (ohne Sitzpläne).
+        RoomLayouts.copyLayouts(from: room, to: copy, context: modelContext)
         try? modelContext.save()
         toasts.success(loc("Raum dupliziert"))
     }

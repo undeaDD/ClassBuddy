@@ -12,7 +12,6 @@ struct StatsView: View {
     @Query private var holidays: [Holiday]
     @Query private var rooms: [Room]
     @Query private var links: [DashboardLink]
-    @Query private var seats: [SeatAssignment]
     @Query private var boardPhotos: [BoardPhoto]
 
     @State private var dataSize: Int64?
@@ -92,10 +91,12 @@ struct StatsView: View {
             isSensitive: false
         )
         let seatCount = rooms.reduce(0) { $0 + $1.seatCount }
+        // Belegt: nur die aktiven Sitzplan-Versionen zählen.
+        let occupied = rooms.flatMap(SeatingPlanVersions.activeVersions(in:)).reduce(0) { $0 + SeatingPlan.occupants(in: $1).count }
         StatCard(
             title: loc("Räume"),
             value: "\(rooms.count)",
-            detail: loc("\(seatCount) Plätze · \(seats.count) belegt"),
+            detail: loc("\(seatCount) Plätze · \(occupied) belegt"),
             symbol: .custom(.floorLayout),
             isSensitive: false
         )

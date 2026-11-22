@@ -310,9 +310,10 @@ enum LocalDataStore {
     static func deleteRecords(in context: ModelContext) throws {
         // Einzeln: Sammel-Löschen scheitert, sobald Schüler mit Beziehungen existieren.
         try context.deleteEach(
-            SeatAssignment.self, BoardPhoto.self, ChecklistCheck.self, Checklist.self, StudentObservation.self, Absence.self,
+            SeatAssignment.self, SeatingPlanVersion.self, BoardPhoto.self,
+            ChecklistCheck.self, Checklist.self, StudentObservation.self, Absence.self,
             SubjectSettings.self, AssessmentResult.self, Assessment.self, PeriodGrade.self, Student.self, Lesson.self,
-            DashboardLink.self, CalendarEntry.self, Holiday.self, SchoolClass.self, RoomElement.self, Room.self
+            DashboardLink.self, CalendarEntry.self, Holiday.self, SchoolClass.self, RoomElement.self, RoomLayout.self, Room.self
         )
         try context.save()
         try? FileManager.default.removeItem(at: LinkFileStore.directory)

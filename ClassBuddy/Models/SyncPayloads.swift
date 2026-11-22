@@ -158,15 +158,38 @@ extension Student: SyncCodable {
     }
 }
 
+extension RoomLayout: SyncCodable {
+    struct Payload: Codable {
+        var name: String
+        var isStandard: Bool
+        var createdAt: Date
+        var room: String?
+    }
+
+    var payload: Payload { Payload(name: name, isStandard: isStandard, createdAt: createdAt, room: room?.syncID) }
+
+    static func makeEmpty(syncID: String) -> RoomLayout? {
+        UUID(syncID: syncID).map { RoomLayout(id: $0, name: "") }
+    }
+
+    func apply(_ payload: Payload, references: SyncReferences) {
+        name = payload.name
+        isStandard = payload.isStandard
+        createdAt = payload.createdAt
+        room = references.find(payload.room)
+    }
+}
+
 extension RoomElement: SyncCodable {
     struct Payload: Codable {
         var kindRaw: String
         var points: [GridPoint]
         var order: Int
         var room: String?
+        var layout: String?
     }
 
-    var payload: Payload { Payload(kindRaw: kindRaw, points: points, order: order, room: room?.syncID) }
+    var payload: Payload { Payload(kindRaw: kindRaw, points: points, order: order, room: room?.syncID, layout: layout?.syncID) }
 
     static func makeEmpty(syncID: String) -> RoomElement? {
         UUID(syncID: syncID).map { RoomElement(id: $0, kind: .table, points: []) }
@@ -177,6 +200,7 @@ extension RoomElement: SyncCodable {
         points = payload.points
         order = payload.order
         room = references.find(payload.room)
+        layout = references.find(payload.layout)
     }
 }
 

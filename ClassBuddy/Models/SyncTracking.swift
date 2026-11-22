@@ -122,6 +122,16 @@ extension Room: SyncRecord {
     static let syncRecordType = "Room"
 }
 
+extension RoomLayout: SyncRecord {
+    var syncID: String { id.uuidString }
+    static let syncRecordType = "RoomLayout"
+}
+
+extension SeatingPlanVersion: SyncRecord {
+    var syncID: String { id.uuidString }
+    static let syncRecordType = "SeatingPlanVersion"
+}
+
 extension RoomElement: SyncRecord {
     var syncID: String { id.uuidString }
     static let syncRecordType = "RoomElement"

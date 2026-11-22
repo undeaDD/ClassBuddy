@@ -21,7 +21,9 @@ enum Backup {
         static let links = "Kacheln"
         static let holidays = "Ferien"
         static let rooms = "Räume"
+        static let roomLayouts = "Grundrisse"
         static let roomElements = "Raumelemente"
+        static let seatingVersions = "Sitzplan-Versionen"
         static let seats = "Sitzplätze"
         static let school = "Schule"
         static let schoolDay = "Schultag"
@@ -101,7 +103,9 @@ enum Backup {
             linksSheet(classes),
             holidaysSheet(holidays),
             roomsSheet(rooms),
+            roomLayoutsSheet(rooms),
             roomElementsSheet(rooms),
+            seatingVersionsSheet(rooms),
             seatsSheet(rooms),
             checklistsSheet(classes),
             checklistChecksSheet(classes),
@@ -196,39 +200,6 @@ enum Backup {
             ["ID", "Name", "Beginn", "Ende", "Schulferien"],
         ] + holidays.map {
             [$0.id, $0.name, Cell.date($0.startDate), Cell.date($0.endDate), Cell.bool($0.isSchoolHoliday)]
-        })
-    }
-
-    private static func roomsSheet(_ rooms: [Room]) -> XLSXSheet {
-        XLSXSheet(name: Sheet.rooms, rows: [
-            ["ID", "Name", "Untertitel", "Kategorie", "Fächer", "Ausstattung", "Reihenfolge", "Erstellt"],
-        ] + rooms.map {
-            [$0.id.uuidString, $0.name, $0.subtitle, $0.category.title, Cell.list($0.assignments), Cell.list($0.equipment),
-             "\($0.sortIndex)", Cell.dateTime($0.createdAt)]
-        })
-    }
-
-    private static func roomElementsSheet(_ rooms: [Room]) -> XLSXSheet {
-        XLSXSheet(name: Sheet.roomElements, rows: [
-            ["ID", "Raum-ID", "Raum", "Art", "Punkte"],
-        ] + rooms.flatMap { room in
-            room.shapes.map { [$0.id.uuidString, room.id.uuidString, room.name, $0.kind.title, Cell.points($0.points)] }
-        })
-    }
-
-    /// Sitzplan: Schüler je Tisch (eine Zeile je Zuordnung).
-    private static func seatsSheet(_ rooms: [Room]) -> XLSXSheet {
-        XLSXSheet(name: Sheet.seats, rows: [
-            ["ID", "Tisch-ID", "Raum", "Schüler-ID", "Schüler", "Klasse"],
-        ] + rooms.flatMap { room in
-            SeatingPlan.tables(in: room).flatMap { table in
-                table.seatAssignments.sorted { $0.createdAt < $1.createdAt }.compactMap { assignment in
-                    assignment.student.map {
-                        [assignment.id.uuidString, table.id.uuidString, room.name, $0.id.uuidString, $0.fullName,
-                         $0.schoolClass?.shortName ?? ""]
-                    }
-                }
-            }
         })
     }
 

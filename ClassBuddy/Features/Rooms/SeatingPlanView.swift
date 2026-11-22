@@ -10,7 +10,8 @@ struct SeatingPlanRoute: Identifiable {
     var subject: String?
 }
 
-/// Sitzplan: freien Tisch antippen → Schüler wählen (iPhone: Sheet, iPad: Seitenleiste wie in Mail).
+/// Sitzplan der aktiven Version (Menü oben: Versionen wählen, anlegen, bearbeiten).
+/// Freien Tisch antippen → Schüler wählen (iPhone: Sheet, iPad: Seitenleiste wie in Mail).
 /// Auf dem iPad lassen sich Schüler auch aus der Seitenleiste auf einen Tisch ziehen.
 /// Schüler auf einem Tisch: Antippen → Schnell-Leiste (Bewertung, Fehlzeit, Notiz; ohne Fächer: Akte),
 /// langes Drücken → Bearbeiten / Platz freigeben, gedrückt ziehen → anderer Tisch.
@@ -49,22 +50,38 @@ struct SeatingPlanView: View {
         _schoolClass = State(initialValue: route.schoolClass)
         // Haben schon alle einen Platz, startet der Sitzplan ohne Seitenleiste.
         let everyoneSeated = route.schoolClass.map {
-            SeatingPlan.occupants(in: route.room, schoolClass: $0).count >= $0.students.count
+            SeatingPlan.occupants(in: SeatingPlanVersions.active(in: route.room, schoolClass: $0)).count >= $0.students.count
         } ?? true
         _columnVisibility = State(initialValue: everyoneSeated ? .detailOnly : .all)
     }
 
     private var room: Room { route.room }
 
+    /// Aktive Version der Klasse in diesem Raum (`nil` ohne Klasse; fehlt sie, legt `.task` sie an).
+    private var version: SeatingPlanVersion? {
+        schoolClass.flatMap { SeatingPlanVersions.active(in: room, schoolClass: $0) }
+    }
+
+    /// Grundriss der aktiven Version, ohne Klasse der Standard des Raums.
+    private var layout: RoomLayout? { version?.effectiveLayout ?? room.standardLayout }
+
     /// Im Privatsphäre-Modus nur lesend.
-    private var isEditable: Bool { !security.isPrivacyModeOn && schoolClass != nil }
+    private var isEditable: Bool { !security.isPrivacyModeOn && version != nil }
 
     private var teacher: TeacherProfile { settings.values.teacher }
 
-    private var hasNoTables: Bool { SeatingPlan.tables(in: room).isEmpty }
+    private var hasNoTables: Bool { SeatingPlan.tables(in: layout).isEmpty }
 
     private var subtitle: String {
         [room.name, schoolClass?.title ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// PDF: mit Versionsname, sobald es mehrere Versionen gibt.
+    private var pdfSubtitle: String {
+        guard let version, let schoolClass, SeatingPlanVersions.versions(in: room, schoolClass: schoolClass).count > 1 else {
+            return subtitle
+        }
+        return [subtitle, version.displayName].joined(separator: " · ")
     }
 
     /// Alle Schüler der Klasse haben einen Platz → Seitenleiste ausblenden, iPhone-Liste nicht öffnen.
@@ -74,7 +91,7 @@ struct SeatingPlanView: View {
     }
 
     private var occupants: [UUID: Student] {
-        schoolClass.map { SeatingPlan.occupants(in: room, schoolClass: $0) } ?? [:]
+        SeatingPlan.occupants(in: version)
     }
 
     private var schedule: LessonSchedule {
@@ -146,7 +163,7 @@ struct SeatingPlanView: View {
         } message: { action in
             switch action {
             case .shuffle: Text("Alle Schüler der Klasse bekommen neue, zufällige Plätze.")
-            case .clearAll: Text("Alle Schüler der Klasse verlieren ihren Platz in diesem Raum.")
+            case .clearAll: Text("Alle Schüler der Klasse verlieren ihren Platz in dieser Version.")
             }
         }
         .onChange(of: security.isPrivacyModeOn) { _, isOn in
@@ -159,6 +176,16 @@ struct SeatingPlanView: View {
             }
         }
         .onChange(of: schoolClass?.id) { selectedTable = nil }
+        .onChange(of: version?.id) {
+            selectedTable = nil
+            quickStudent = nil
+        }
+        // Erste Version anlegen, falls die Klasse in diesem Raum noch keine hat.
+        .task(id: schoolClass?.id) {
+            guard let schoolClass, SeatingPlanVersions.active(in: room, schoolClass: schoolClass) == nil else { return }
+            SeatingPlanVersions.ensureActive(in: room, schoolClass: schoolClass, context: modelContext)
+            save()
+        }
         .onChange(of: everyoneSeated) { _, isEmpty in
             withAnimation { columnVisibility = isEmpty ? .detailOnly : .all }
         }
@@ -168,7 +195,7 @@ struct SeatingPlanView: View {
                 .softScrollEdges()
         }
         .fullScreenCover(item: $roomEditorRoute) { route in
-            RoomEditorView(route: route, nextSortIndex: room.sortIndex)
+            RoomEditorView(route: route, nextSortIndex: room.sortIndex, version: version)
                 .softScrollEdges()
         }
     }
@@ -193,7 +220,7 @@ struct SeatingPlanView: View {
 
     private var content: some View {
         SeatingPlanCanvas(
-            shapes: room.shapes,
+            shapes: layout?.shapes ?? [],
             occupants: occupants,
             teacher: teacher,
             selected: selectedTable,
@@ -229,7 +256,30 @@ struct SeatingPlanView: View {
                 UnobservedLegend()
             }
         }
+        .overlay(alignment: .topTrailing) {
+            if let note = version?.note.nonEmpty {
+                versionNote(note)
+            }
+        }
         .animation(.smooth, value: quickStudent?.id)
+    }
+
+    /// Notiz der Version oben rechts (kann Schülerdaten enthalten → im Privatsphäre-Modus verborgen).
+    private func versionNote(_ note: String) -> some View {
+        Label {
+            Text(note)
+                .lineLimit(4)
+                .sensitive()
+        } icon: {
+            Image(icon: .notes)
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .frame(maxWidth: 280, alignment: .leading)
+        .appGlassEffect(.regular, in: .rect(cornerRadius: 14))
+        .padding(12)
     }
 
     private func hint(_ text: LocalizedStringKey) -> some View {
@@ -247,12 +297,23 @@ struct SeatingPlanView: View {
             Button("Schließen", icon: .xmark, role: .appClose) { dismiss() }
                 .toolbarGroupBackground()
         }
+        if let schoolClass, let version {
+            ToolbarItem(placement: .topBarTrailing) {
+                SeatingPlanVersionMenu(room: room, schoolClass: schoolClass, active: version)
+                    // Im Privatsphäre-Modus nur lesend.
+                    .disabled(security.isPrivacyModeOn)
+                    .toolbarGroupBackground()
+            }
+            AppToolbarSpacer(placement: .topBarTrailing)
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Section("Sitzplan") {
                     // Vorschau (Quick Look): dort sichern, drucken oder teilen.
                     Button("Als PDF exportieren", icon: .page) {
-                        pdfPreview = SeatingPlanPDF.make(room: room, subtitle: subtitle, occupants: occupants, teacher: teacher)
+                        pdfPreview = SeatingPlanPDF.make(
+                            shapes: layout?.shapes ?? [], subtitle: pdfSubtitle, occupants: occupants, teacher: teacher
+                        )
                     }
                     Button("Raum bearbeiten", icon: .editPencil) { roomEditorRoute = .edit(room) }
                 }
@@ -275,9 +336,11 @@ struct SeatingPlanView: View {
                 .toolbarGroupBackground()
         }
     }
+}
 
-    // MARK: Schülerliste
+// MARK: Schülerliste
 
+extension SeatingPlanView {
     private var phoneSheetBinding: Binding<Bool> {
         Binding(get: { selectedTable != nil }, set: { if !$0 { selectedTable = nil } })
     }
@@ -385,23 +448,23 @@ extension SeatingPlanView {
     }
 
     private func assign(_ student: Student, to tableID: UUID) {
-        guard let table = room.elements.first(where: { $0.id == tableID }) else { return }
-        SeatingPlan.move(student, to: table, in: modelContext)
+        guard let version, let table = layout?.elements.first(where: { $0.id == tableID }) else { return }
+        SeatingPlan.move(student, to: table, in: version, context: modelContext)
         selectedTable = nil
         save()
         Haptics.selection()
     }
 
     private func clear(_ tableID: UUID) {
-        guard let schoolClass, let table = room.elements.first(where: { $0.id == tableID }) else { return }
-        SeatingPlan.clear(table, schoolClass: schoolClass, in: modelContext)
+        guard let version, let table = layout?.elements.first(where: { $0.id == tableID }) else { return }
+        SeatingPlan.clear(table, in: version, context: modelContext)
         save()
     }
 
     private func shuffle() {
-        guard let schoolClass else { return }
+        guard let version else { return }
         selectedTable = nil
-        let unseated = SeatingPlan.shuffle(in: room, schoolClass: schoolClass, in: modelContext)
+        let unseated = SeatingPlan.shuffle(in: version, context: modelContext)
         guard save() else { return }
         if unseated > 0 {
             toasts.info(loc("\(unseated) Schüler ohne Platz – es gibt nicht genug Tische."))
@@ -411,9 +474,9 @@ extension SeatingPlanView {
     }
 
     private func clearAll() {
-        guard let schoolClass else { return }
+        guard let version else { return }
         selectedTable = nil
-        SeatingPlan.clearAll(in: room, schoolClass: schoolClass, in: modelContext)
+        SeatingPlan.clearAll(in: version, context: modelContext)
         if save() { toasts.success(loc("Alle Plätze freigegeben")) }
     }
 
@@ -426,55 +489,5 @@ extension SeatingPlanView {
             toasts.error(loc("Speichern fehlgeschlagen: \(error.localizedDescription)"))
             return false
         }
-    }
-}
-
-/// PDF des Grundrisses mit Sitzplan (A4 quer), immer im hellen Erscheinungsbild. Raumfläche ohne Füllung
-/// (spart Tinte); unten eine Fußzeile mit App-Icon, Name und Version, damit Empfänger die App finden.
-enum SeatingPlanPDF {
-    static func make(room: Room, subtitle: String, occupants: [UUID: Student], teacher: TeacherProfile? = nil) -> URL? {
-        let page = CGSize(width: 842, height: 595)
-        let content = VStack(alignment: .leading, spacing: 12) {
-            Text("Sitzplan").font(.title.bold())
-            Text(subtitle).font(.title3).foregroundStyle(.secondary)
-            SeatingPlanFloor(
-                shapes: room.shapes, occupants: occupants, teacher: teacher, padding: 8, background: .white, fillsOutline: false
-            )
-            footer
-        }
-        .padding(36)
-        .frame(width: page.width, height: page.height, alignment: .topLeading)
-        .background(.white)
-        .environment(\.colorScheme, .light)
-
-        let fileName = subtitle.replacingOccurrences(of: "/", with: "-")
-        let url = URL.temporaryDirectory.appending(path: loc("Sitzplan \(fileName).pdf"))
-        let renderer = ImageRenderer(content: content)
-        var box = CGRect(origin: .zero, size: page)
-        renderer.render { _, draw in
-            guard let pdf = CGContext(url as CFURL, mediaBox: &box, nil) else { return }
-            pdf.beginPDFPage(nil)
-            draw(pdf)
-            pdf.endPDFPage()
-            pdf.closePDF()
-        }
-        return FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) ? url : nil
-    }
-
-    static var footer: some View {
-        HStack(spacing: 8) {
-            Image(.mascotHello)
-                .resizable()
-                .scaledToFit()
-                .frame(width: 18, height: 18)
-            Text("ClassBuddy \(AppInfo.shortVersion)")
-                .fontWeight(.semibold)
-            Text(AppInfo.shareURL.absoluteString.replacingOccurrences(of: "https://", with: ""))
-            Spacer()
-            Text("Mit ❤️ gemacht von Devsforge.de")
-        }
-        .font(.caption2)
-        .foregroundStyle(.secondary)
-        .padding(.top, 4)
     }
 }

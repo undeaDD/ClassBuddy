@@ -17,7 +17,8 @@ struct RoomEditorTests {
 
     private static func makeContext() throws -> ModelContext {
         let container = try ModelContainer(
-            for: SchoolClass.self, Student.self, Lesson.self, Room.self, RoomElement.self, SeatAssignment.self,
+            for: SchoolClass.self, Student.self, Lesson.self, Room.self,
+                RoomLayout.self, RoomElement.self, SeatingPlanVersion.self, SeatAssignment.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
         )
         return ModelContext(container)

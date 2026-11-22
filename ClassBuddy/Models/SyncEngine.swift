@@ -110,8 +110,9 @@ enum SyncError: LocalizedError, Equatable {
 enum SyncEngine {
     /// Alle Typen in der Reihenfolge, in der sie übernommen werden: Jeder verweist nur auf Typen davor.
     static let recordTypes: [any SyncCodable.Type] = [
-        SchoolClass.self, Room.self, Student.self, RoomElement.self, Lesson.self, CalendarEntry.self, Holiday.self,
-        DashboardLink.self, BoardPhoto.self, Checklist.self, SubjectSettings.self, Assessment.self, SeatAssignment.self,
+        SchoolClass.self, Room.self, Student.self, RoomLayout.self, RoomElement.self, SeatingPlanVersion.self, Lesson.self,
+        CalendarEntry.self, Holiday.self, DashboardLink.self, BoardPhoto.self, Checklist.self, SubjectSettings.self,
+        Assessment.self, SeatAssignment.self,
         ChecklistCheck.self, StudentObservation.self, Absence.self, AssessmentResult.self, PeriodGrade.self,
     ]
 

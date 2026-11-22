@@ -48,20 +48,22 @@ extension Backup {
         // Einzeln löschen und speichern, bevor neu angelegt wird: Sammel-Löschen scheitert, sobald Schüler mit
         // Beziehungen existieren, und gleiche IDs dürfen erst nach dem Löschen wieder eingefügt werden.
         boardPhotos.forEach(context.delete)
-        try context.deleteEach(SeatAssignment.self, ChecklistCheck.self, Checklist.self, StudentObservation.self, Absence.self,
+        try context.deleteEach(SeatAssignment.self, SeatingPlanVersion.self,
+                               ChecklistCheck.self, Checklist.self, StudentObservation.self, Absence.self,
                                SubjectSettings.self, AssessmentResult.self, Assessment.self, PeriodGrade.self,
                                Student.self, Lesson.self, DashboardLink.self, CalendarEntry.self,
                                Holiday.self, SchoolClass.self)
         if replacesRooms {
-            try context.deleteEach(RoomElement.self, Room.self)
+            try context.deleteEach(RoomElement.self, RoomLayout.self, Room.self)
         }
         try context.save()
 
         var importer = Importer(context: context, existingFiles: existingFiles, existingPhotos: existingPhotos)
         if replacesRooms {
-            importer.importRooms(table(Sheet.rooms), elements: table(Sheet.roomElements))
+            importer.importRooms(table(Sheet.rooms), layouts: table(Sheet.roomLayouts), elements: table(Sheet.roomElements))
         } else {
             importer.roomsByID = try context.fetch(FetchDescriptor<Room>()).reduce(into: [:]) { $0[$1.id] = $1 }
+            importer.layoutsByID = try context.fetch(FetchDescriptor<RoomLayout>()).reduce(into: [:]) { $0[$1.id] = $1 }
         }
         importer.importClasses(table(Sheet.classes))
         importer.importStudents(table(Sheet.students))
@@ -69,7 +71,7 @@ extension Backup {
         importer.importEntries(table(Sheet.entries))
         importer.importLinks(table(Sheet.links))
         importer.importHolidays(table(Sheet.holidays))
-        importer.importSeats(table(Sheet.seats))
+        importer.importSeats(table(Sheet.seats), versions: table(Sheet.seatingVersions))
         importer.importChecklists(table(Sheet.checklists), checks: table(Sheet.checklistChecks))
         importer.importAssessments(
             table(Sheet.assessments), results: table(Sheet.assessmentResults), periodGrades: table(Sheet.periodGrades)
@@ -83,19 +85,22 @@ extension Backup {
         }
 
         try context.save()
+        // Räume ohne Grundriss-Blatt behalten (ältere Exporte): Grundrisse und Versionen nachziehen.
+        SeatingPlanMigration.run(in: context)
         removeUnreferencedFiles(keeping: importer.keptFileLocations)
 
         return (importer.summary, importedSettings(from: workbook, current: currentSettings))
     }
 
     /// Legt die Datensätze eines Imports an (je Blatt eine Methode).
-    private struct Importer {
+    struct Importer {
         let context: ModelContext
         let existingFiles: [UUID: String]
         let existingPhotos: [UUID: Data]
         var summary = ImportSummary()
         var classesByID: [UUID: SchoolClass] = [:]
         var roomsByID: [UUID: Room] = [:]
+        var layoutsByID: [UUID: RoomLayout] = [:]
         var studentsByID: [UUID: Student] = [:]
         var keptFileLocations: Set<String> = []
 
@@ -223,58 +228,6 @@ extension Backup {
                 }
                 summary.links += 1
             }
-        }
-
-        /// Räume mit Grundriss; dieselbe Gültigkeitsprüfung wie im Editor, ungültige Räume werden übersprungen.
-        mutating func importRooms(_ rows: [Table.Row], elements elementRows: [Table.Row]) {
-            let elementsByRoom = Dictionary(grouping: elementRows) { $0["Raum-ID"] }
-            for row in rows {
-                guard let name = row["Name"].nonEmpty else { continue }
-                let id = UUID(uuidString: row["ID"]) ?? UUID()
-                guard let shapes = Self.shapes(from: elementsByRoom[row["ID"]] ?? []), RoomValidation.isValid(shapes) else {
-                    summary.invalidRooms.append(name)
-                    continue
-                }
-                let room = Room(
-                    id: id,
-                    name: name,
-                    subtitle: row["Untertitel"],
-                    category: Cell.parseRoomCategory(row["Kategorie"]),
-                    assignments: Cell.parseList(row["Fächer"]),
-                    sortIndex: Int(row["Reihenfolge"]) ?? roomsByID.count,
-                    createdAt: Cell.parseDateTime(row["Erstellt"]) ?? .now
-                )
-                room.equipment = Cell.parseList(row["Ausstattung"])
-                context.insert(room)
-                room.replaceElements(with: shapes, in: context)
-                roomsByID[id] = room
-                summary.rooms += 1
-            }
-        }
-
-        /// Sitzplätze nach denselben Regeln wie im Sitzplan; Zeilen ohne passenden Tisch oder Schüler entfallen.
-        mutating func importSeats(_ rows: [Table.Row]) {
-            let tables = roomsByID.values.flatMap(SeatingPlan.tables(in:)).reduce(into: [UUID: RoomElement]()) { $0[$1.id] = $1 }
-            for row in rows {
-                guard let table = UUID(uuidString: row["Tisch-ID"]).flatMap({ tables[$0] }),
-                      let student = UUID(uuidString: row["Schüler-ID"]).flatMap({ studentsByID[$0] })
-                else { continue }
-                SeatingPlan.assign(student, to: table, in: context)
-                summary.seats += 1
-            }
-        }
-
-        /// Raumelemente aus den Zeilen; `nil`, wenn eine Art oder ein Punkt nicht lesbar ist.
-        private static func shapes(from rows: [Table.Row]) -> [RoomShape]? {
-            var usedIDs: Set<UUID> = []
-            var shapes: [RoomShape] = []
-            for row in rows {
-                guard let kind = Cell.parseRoomElementKind(row["Art"]), let points = Cell.parsePoints(row["Punkte"]) else { return nil }
-                let id = UUID(uuidString: row["ID"]).flatMap { usedIDs.contains($0) ? nil : $0 } ?? UUID()
-                usedIDs.insert(id)
-                shapes.append(RoomShape(id: id, kind: kind, points: points))
-            }
-            return shapes
         }
 
         mutating func importChecklists(_ rows: [Table.Row], checks: [Table.Row]) {

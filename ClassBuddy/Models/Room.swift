@@ -1,8 +1,8 @@
 import Foundation
 import SwiftData
 
-/// Raum der Schule mit Grundriss auf einem Punktraster (`RoomElement`).
-/// Später Grundlage für den Sitzplan: jeder Tisch ist ein Sitzplatz.
+/// Raum der Schule mit einem oder mehreren Grundrissen (`RoomLayout`) auf einem Punktraster (`RoomElement`).
+/// Grundlage für den Sitzplan: jeder Tisch ist ein Sitzplatz.
 @Model
 final class Room {
     @Attribute(.unique) var id: UUID
@@ -20,8 +20,17 @@ final class Room {
     var createdAt: Date
     var updatedAt: Date
 
+    /// Elemente aller Grundrisse des Raums.
     @Relationship(deleteRule: .cascade, inverse: \RoomElement.room)
     var elements: [RoomElement] = []
+
+    /// Grundrisse (Raumvarianten), siehe `RoomLayout`.
+    @Relationship(deleteRule: .cascade, inverse: \RoomLayout.room)
+    var layouts: [RoomLayout] = []
+
+    /// Sitzplan-Versionen aller Klassen in diesem Raum.
+    @Relationship(deleteRule: .cascade, inverse: \SeatingPlanVersion.room)
+    var seatingPlans: [SeatingPlanVersion] = []
 
     /// Stunden in diesem Raum; beim Löschen des Raums bleiben sie ohne Raum erhalten.
     @Relationship(deleteRule: .nullify, inverse: \Lesson.room)
@@ -55,14 +64,29 @@ final class Room {
         set { categoryRaw = newValue.rawValue }
     }
 
-    /// Elemente in Zeichenreihenfolge als reine Werte (für Geometrie, Vorschau und Editor).
-    var shapes: [RoomShape] {
-        elements.sorted { $0.order < $1.order }.map(\.shape)
+    /// Grundrisse: Standard zuerst, dann nach Erstellung.
+    var sortedLayouts: [RoomLayout] {
+        let standardID = standardLayout?.id
+        return layouts.sorted { lhs, rhs in
+            if (lhs.id == standardID) != (rhs.id == standardID) { return lhs.id == standardID }
+            return (lhs.createdAt, lhs.id.uuidString) < (rhs.createdAt, rhs.id.uuidString)
+        }
     }
 
-    /// Sitzplätze = Tische.
+    /// Standard-Grundriss: markiert (bei mehreren der zuletzt geänderte), sonst der älteste.
+    var standardLayout: RoomLayout? {
+        layouts.filter(\.isStandard).max { $0.lastModified < $1.lastModified }
+            ?? layouts.min { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }
+    }
+
+    /// Elemente des Standard-Grundrisses in Zeichenreihenfolge (Raumübersicht, Raumkarte).
+    var shapes: [RoomShape] {
+        standardLayout?.shapes ?? []
+    }
+
+    /// Sitzplätze des Standard-Grundrisses.
     var seatCount: Int {
-        elements.count { $0.kind == .table }
+        standardLayout?.seatCount ?? 0
     }
 
     /// Fach darf hier unterrichtet werden (keine Zuordnung = alle Fächer).
@@ -75,36 +99,23 @@ final class Room {
         assignments.isEmpty ? loc("Alle Fächer") : assignments.map(SchoolClass.displayName(ofSubject:)).joined(separator: ", ")
     }
 
-    /// Ersetzt die Elemente durch `shapes` (normalisiert). Elemente mit gleicher ID, Art und gleichen Punkten
-    /// behalten ihre Sitzplatz-Zuordnungen; geänderte verlieren sie, entfernte werden gelöscht.
+    /// Ersetzt die Elemente des Standard-Grundrisses (legt ihn bei Bedarf an), siehe `RoomLayout.replaceElements`.
     func replaceElements(with shapes: [RoomShape], in context: ModelContext) {
-        // Auf einen Rasterpunkt verschieben, damit das Raster unter dem Raum gleich bleibt.
-        let offset = RoomGeometry.roomBounds(shapes)?.min.gridFloor ?? .zero
-        let existing = Dictionary(elements.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let kept = RoomElementSync.unchangedIDs(old: self.shapes, new: shapes)
-        var result: [RoomElement] = []
-        for (order, shape) in shapes.enumerated() {
-            let points = shape.points.map { $0 - offset }
-            if let element = existing[shape.id] {
-                if !kept.contains(shape.id) {
-                    element.seatAssignments.forEach(context.delete)
-                    element.kindRaw = shape.kind.rawValue
-                }
-                element.points = points
-                element.order = order
-                result.append(element)
-            } else {
-                let element = RoomElement(id: shape.id, kind: shape.kind, points: points, order: order)
-                context.insert(element)
-                result.append(element)
-            }
-        }
-        let resultIDs = Set(result.map(\.id))
-        for element in elements where !resultIDs.contains(element.id) {
-            context.delete(element)
-        }
-        elements = result
-        updatedAt = .now
+        ensureStandardLayout(in: context).replaceElements(with: shapes, in: context)
+    }
+
+    /// Standard-Grundriss; fehlt er, wird er angelegt (feste ID aus der Raum-ID, siehe `UUID.derived`).
+    @discardableResult
+    func ensureStandardLayout(in context: ModelContext) -> RoomLayout {
+        if let standardLayout { return standardLayout }
+        let layout = RoomLayout(id: Self.standardLayoutID(for: id), name: loc("Standard"), isStandard: true, createdAt: createdAt)
+        context.insert(layout)
+        layout.room = self
+        return layout
+    }
+
+    static func standardLayoutID(for roomID: UUID) -> UUID {
+        .derived(from: ["layout", roomID.uuidString])
     }
 
     /// Vorschläge für die Ausstattung; eigene Einträge sind möglich.
@@ -144,6 +155,8 @@ final class RoomElement {
     /// Zeichenreihenfolge (SwiftData-Beziehungen sind ungeordnet).
     var order: Int = 0
     var room: Room?
+    /// Grundriss, zu dem das Element gehört (ältere Daten: `nil`, beim Start dem Standard zugeordnet).
+    var layout: RoomLayout?
 
     /// Sitzplan-Zuordnungen dieses Tisches; gehen verloren, wenn der Tisch geändert, geteilt oder entfernt wird.
     @Relationship(deleteRule: .cascade, inverse: \SeatAssignment.element)
@@ -162,19 +175,22 @@ final class RoomElement {
     var shape: RoomShape { RoomShape(id: id, kind: kind, points: points) }
 }
 
-/// Schüler auf einem Tisch (Sitzplan). Hängt am Tisch, nicht an einer Platznummer.
+/// Schüler auf einem Tisch in einer Sitzplan-Version. Hängt am Tisch, nicht an einer Platznummer.
 @Model
 final class SeatAssignment {
     @Attribute(.unique) var id: UUID
     var lastModified: Date = Date.distantPast
     var element: RoomElement?
     var student: Student?
+    /// Ältere Daten: `nil`, beim Start der aktiven Version von Klasse und Raum zugeordnet.
+    var version: SeatingPlanVersion?
     var createdAt: Date
 
-    init(id: UUID = UUID(), element: RoomElement?, student: Student?) {
+    init(id: UUID = UUID(), element: RoomElement?, student: Student?, version: SeatingPlanVersion? = nil) {
         self.id = id
         self.element = element
         self.student = student
+        self.version = version
         self.createdAt = .now
     }
 }

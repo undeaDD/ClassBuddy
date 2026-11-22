@@ -20,7 +20,8 @@ struct SyncTests {
     private static func makeDevice() throws -> ModelContext {
         let container = try ModelContainer(
             for: SchoolClass.self, Student.self, Lesson.self, CalendarEntry.self, Holiday.self, DashboardLink.self,
-            Room.self, RoomElement.self, SeatAssignment.self, BoardPhoto.self, Checklist.self, ChecklistCheck.self,
+            Room.self, RoomLayout.self, RoomElement.self, SeatingPlanVersion.self, SeatAssignment.self, BoardPhoto.self,
+            Checklist.self, ChecklistCheck.self,
             SubjectSettings.self, StudentObservation.self, Absence.self, Assessment.self, AssessmentResult.self,
             PeriodGrade.self, DeletedRecord.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none)
@@ -61,6 +62,37 @@ struct SyncTests {
         #expect(copied.observations.first?.value == 2)
         #expect(copied.seatAssignments.first?.element?.points == table.points)
         #expect(copied.lastModified == student.lastModified)
+    }
+
+    @Test("Grundrisse und Sitzplan-Versionen kommen samt Plätzen und aktiver Version an")
+    func seatingVersionsSync() throws {
+        let deviceA = try Self.makeDevice(), deviceB = try Self.makeDevice()
+        let schoolClass = SchoolClass(shortName: "7b")
+        deviceA.insert(schoolClass)
+        let student = Student(firstName: "Emma", lastName: "Schneider", schoolClass: schoolClass)
+        deviceA.insert(student)
+        let room = Room(name: "R 204")
+        deviceA.insert(room)
+        let rect = [GridPoint(0, 0), GridPoint(4, 0), GridPoint(4, 2), GridPoint(0, 2), GridPoint(0, 0)]
+        room.replaceElements(with: [RoomShape(kind: .table, points: rect)], in: deviceA)
+        let first = SeatingPlanVersions.ensureActive(in: room, schoolClass: schoolClass, context: deviceA)
+        let second = try #require(SeatingPlanVersions.duplicate(first, context: deviceA))
+        second.note = "Gruppen"
+        try #require(RoomLayouts.detach(second, applying: room.shapes, context: deviceA)).name = "Gruppentische"
+        let table = try #require(SeatingPlan.tables(in: second.effectiveLayout).first)
+        SeatingPlan.assign(student, to: table, in: second, context: deviceA)
+        try deviceA.save()
+
+        try Self.sync(from: deviceA, to: deviceB)
+        let copiedRoom = try #require(try deviceB.fetch(FetchDescriptor<Room>()).first)
+        let copiedClass = try #require(try deviceB.fetch(FetchDescriptor<SchoolClass>()).first)
+        #expect(copiedRoom.layouts.count == 2)
+        #expect(copiedRoom.standardLayout?.id == room.standardLayout?.id)
+        let active = try #require(SeatingPlanVersions.active(in: copiedRoom, schoolClass: copiedClass))
+        #expect(active.id == second.id && active.note == "Gruppen")
+        #expect(active.effectiveLayout?.name == "Gruppentische")
+        #expect(SeatingPlan.occupants(in: active).mapValues(\.id) == [table.id: student.id])
+        #expect(SeatingPlanVersions.versions(in: copiedRoom, schoolClass: copiedClass).count == 2)
     }
 
     @Test("Neuerer Stand gewinnt, älterer bleibt liegen")

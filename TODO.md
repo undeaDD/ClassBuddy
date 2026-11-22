@@ -89,6 +89,17 @@ Geräte-Bilder: `WEB=1 scripts/appstore-images.sh` → `site/screenshots/`. Work
       Kacheln; alle Skalen (7 Stufen, − o +, Daumen, Smileys auf einer Achse), „+1“ als Balken je Tag; unscharf im
       Privatsphäre-Modus
 
+- [ ] Sitzplan-Versionen (Wunsch einer Lehrkraft): im Sitzplan oben „Version 1“ antippen › „Neue Version“ (Kopie, wird
+      aktiv) und „Neue leere Version“; Wechsel über die Liste (Häkchen), Kalender, Übersicht-Kachel und PDF zeigen die
+      aktive; „Version bearbeiten“ (Name, Notiz, Grundriss, Erstellt), Notiz oben rechts im Sitzplan (unscharf im
+      Privatsphäre-Modus), „Version löschen“ (letzte nicht möglich); im Privatsphäre-Modus gesperrt
+- [ ] Grundrisse: im Sitzplan „Mehr › Raum bearbeiten“, Tische ändern, Speichern fragt „Nur diese Version“ / „Alle
+      Versionen mit diesem Grundriss“ (nur wenn weitere Sitzpläne ihn nutzen); Raum › Details › „Grundrisse“ umbenennen,
+      Standard wählen, löschen (Sitzpläne fallen auf den Standard zurück); Raumübersicht zeigt den Standard; Raum
+      duplizieren kopiert alle Grundrisse
+- [ ] Nach dem Update: bestehende Sitzpläne sind als „Version 1“ da (Testerdaten!), auch nach Excel-Import einer älteren
+      Datei; Sync zwischen zwei Geräten mit diesem Build erzeugt keine doppelten Versionen
+
 ## Später
 
 - [ ] Fehlzeiten-Merkliste: offen → entschuldigt / unentschuldigt, offene Fehlzeiten bleiben in den folgenden Stunden sichtbar,
