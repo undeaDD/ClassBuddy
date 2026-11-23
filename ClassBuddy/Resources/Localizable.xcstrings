@@ -32,12 +32,32 @@
         }
       }
     },
+    "Alle wurden ausgewählt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone has been picked"
+          }
+        }
+      }
+    },
     "An Kollegen weitergeben" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Share with colleagues"
+          }
+        }
+      }
+    },
+    "Antippen wählt zufällig eine Schülerin oder einen Schüler. Mit Gehirn kommt jede Person einmal dran." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to pick a random student. With the brain on, everyone gets one turn."
           }
         }
       }
@@ -82,6 +102,16 @@
         }
       }
     },
+    "Ein" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        }
+      }
+    },
     "Einstellungen übernommen." : {
       "localizations" : {
         "en" : {
@@ -102,12 +132,52 @@
         }
       }
     },
+    "Immer aus allen auswählen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Always pick from everyone"
+          }
+        }
+      }
+    },
+    "Jede Person nur einmal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone only once"
+          }
+        }
+      }
+    },
+    "Jede Person war einmal dran. Von vorn beginnen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everyone had a turn. Start over?"
+          }
+        }
+      }
+    },
     "Mit %@ abgeglichen." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synced with %@."
+          }
+        }
+      }
+    },
+    "Noch %lld / %lld übrig" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld left"
           }
         }
       }
@@ -158,6 +228,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Package applied: %lld entries."
+          }
+        }
+      }
+    },
+    "Pech gehabt, gleich nochmal dran!" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unlucky, picked again!"
           }
         }
       }
@@ -1676,16 +1756,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap for timer or stopwatch"
-          }
-        }
-      }
-    },
-    "Antippen wählt zufällig eine Schülerin oder einen Schüler aus." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to pick a student at random."
           }
         }
       }

@@ -10,7 +10,7 @@ extension DashboardView {
         case .checklists: ChecklistsDashboardCard(schoolClass: schoolClass)
         case .quickNote: QuickNoteCard(schoolClass: schoolClass)
         case .attendance: AttendanceCard(schoolClass: schoolClass)
-        default: RandomStudentCard(students: schoolClass.students)
+        default: RandomStudentCard(schoolClass: schoolClass)
         }
     }
 }

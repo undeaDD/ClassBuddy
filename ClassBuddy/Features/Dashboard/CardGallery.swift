@@ -70,7 +70,8 @@ enum DashboardBuiltInCard: String, CaseIterable, Identifiable {
         case .students: loc("Anzahl und Geschlechterverteilung der Klasse.")
         case .nextLesson: loc("Wann Sie die Klasse als Nächstes haben – öffnet den Kalender.")
         case .nextBirthday: loc("Wer als Nächstes Geburtstag hat und wie alt er oder sie wird.")
-        case .randomStudent: loc("Antippen wählt zufällig eine Schülerin oder einen Schüler aus.")
+        case .randomStudent:
+            loc("Antippen wählt zufällig eine Schülerin oder einen Schüler. Mit Gehirn kommt jede Person einmal dran.")
         case .timer: loc("Countdown für Arbeitsphasen mit Ton und Mitteilung am Ende – oder Stoppuhr.")
         case .currentLesson: loc("Restzeit der laufenden Stunde in Stunden und Minuten.")
         case .dateTime: loc("Uhrzeit, Wochentag, Datum und Kalenderwoche.")
@@ -122,7 +123,7 @@ enum DashboardBuiltInCard: String, CaseIterable, Identifiable {
         case .students: ("24", "♀ 50 % · ♂ 46 % · ⚧ 4 %")
         case .nextLesson: (loc("Morgen"), loc("3. Stunde, 09:50 · Mathematik"))
         case .nextBirthday: ("Emma S.", loc("in 5 Tagen · wird 13"))
-        case .randomStudent: ("Leon F.", loc("Antippen für neue Auswahl"))
+        case .randomStudent: ("Leon F.", loc("Noch \(17) / \(24) übrig"))
         case .timer: ("12:34", loc("20 min · endet um 10:15"))
         case .currentLesson: (loc("23 min"), loc("3. Stunde · 7b · Mathematik"))
         case .dateTime: ("08:15", loc("Dienstag, 29. September · KW 40"))

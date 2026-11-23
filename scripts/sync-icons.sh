@@ -14,10 +14,9 @@ source_dir="$root/Icons"
 catalog="$root/ClassBuddy/Resources/Assets.xcassets/Icons"
 illustrations="$root/ClassBuddy/Resources/Assets.xcassets/Illustrations"
 
-mkdir -p "$source_dir" "$catalog" "$illustrations"
+mkdir -p "$source_dir" "$catalog"
 touch "$source_dir/.gitkeep"
 print '{"info":{"author":"xcode","version":1}}' > "$catalog/Contents.json"
-print '{"info":{"author":"xcode","version":1}}' > "$illustrations/Contents.json"
 
 setopt null_glob # leerer Ordner → keine Schleifendurchläufe
 for svg in "$source_dir"/*.svg; do
@@ -38,6 +37,9 @@ EOF
 done
 
 for png in "$source_dir"/*.png; do
+  # Illustrationsordner erst anlegen, wenn es wirklich eine PNG gibt.
+  mkdir -p "$illustrations"
+  print '{"info":{"author":"xcode","version":1}}' > "$illustrations/Contents.json"
   name="${png:t:r}"
   set="$illustrations/$name.imageset"
   mkdir -p "$set"

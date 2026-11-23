@@ -65,6 +65,7 @@
 		50091128CCD14FE5AC157451 /* RemoteSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B3B1C57A24442899D9D3D37 /* RemoteSync.swift */; };
 		528AF811E466439A99F4D952 /* ChecklistEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F13EAE9C344848639BCB6771 /* ChecklistEditorView.swift */; };
 		52A354E085C7B0A671D5AD03 /* RoomDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86E0222DFDD3CD7EA993B0EF /* RoomDemo.swift */; };
+		57F5C0B9CDED34CA41F7FF54 /* RandomStudentCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7303479B1FA397AF31129B9 /* RandomStudentCard.swift */; };
 		580B732C734F9A9EDBE3E4F0 /* ClassBuddyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A24D388FE7E9FD196AC2985 /* ClassBuddyApp.swift */; };
 		5A1C0E7B2F4D4E8A9B3C1D01 /* SyncSharing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A1C0E7B2F4D4E8A9B3C1D02 /* SyncSharing.swift */; };
 		5A35355150442C64BDE3E3BD /* SchoolSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA5B1F6CF676098DEB914826 /* SchoolSettingsView.swift */; };
@@ -128,6 +129,7 @@
 		A630002196970305A0E80956 /* guide.html in Resources */ = {isa = PBXBuildFile; fileRef = 30F10A4A0BF4DF0796F1B12D /* guide.html */; };
 		AA37F1CD3E52C7F57EE8D2C4 /* CalendarModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01177F72296400A8CB8AE65D /* CalendarModels.swift */; };
 		AB615A72469E1F9D6A36271B /* InstallInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D43C96B5571D1D64D00F95F /* InstallInfo.swift */; };
+		AC43BA46DC6AA98346A5BA84 /* RandomPoolTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C454C8AC83AD2C82A45CC89 /* RandomPoolTests.swift */; };
 		ADA8E806D651637BB2A51229 /* AppAccent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66A7DEF83E6763DF8BFA1644 /* AppAccent.swift */; };
 		B09A8EA517F947948285C56F /* ChecklistTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6203DC422D24348AFBCC0A3 /* ChecklistTests.swift */; };
 		B09A8EA517F947948285C570 /* LastCreatedTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6203DC422D24348AFBCC0A4 /* LastCreatedTests.swift */; };
@@ -253,6 +255,7 @@
 		143A287C3DE84C4084C99BCD /* BoardScanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BoardScanner.swift; sourceTree = "<group>"; };
 		1AF0AA061501603293957C0A /* DashboardLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLogic.swift; sourceTree = "<group>"; };
 		1B37FAA8B2E54702A353EB61 /* BoardPhoto.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BoardPhoto.swift; sourceTree = "<group>"; };
+		1C454C8AC83AD2C82A45CC89 /* RandomPoolTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RandomPoolTests.swift; sourceTree = "<group>"; };
 		1C4DE83A517F7497568C04F6 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		1CC9AB547603B2505717C8E8 /* SeatingPlanVersionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SeatingPlanVersionTests.swift; sourceTree = "<group>"; };
 		1D43C96B5571D1D64D00F95F /* InstallInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallInfo.swift; sourceTree = "<group>"; };
@@ -386,6 +389,7 @@
 		C45B842799400D6FDE2324EA /* IconPack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconPack.swift; sourceTree = "<group>"; };
 		C4D4945472C726B775CA4248 /* DashboardLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DashboardLink.swift; sourceTree = "<group>"; };
 		C6F8C58B71A0418207270FEE /* BuddyCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BuddyCard.swift; sourceTree = "<group>"; };
+		C7303479B1FA397AF31129B9 /* RandomStudentCard.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RandomStudentCard.swift; sourceTree = "<group>"; };
 		C7D9072F12DEC822C6F30D7D /* IconTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IconTheme.swift; sourceTree = "<group>"; };
 		C9F686E9D5054900A3AFF766 /* ChecklistsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChecklistsView.swift; sourceTree = "<group>"; };
 		CB87ECDFF4B646B1CAC9D192 /* StudentEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudentEditorView.swift; sourceTree = "<group>"; };
@@ -803,6 +807,7 @@
 				F0AA9B2B39044B62B5604CF7 /* TestDataAndIconPackTests.swift */,
 				0435A57BE11AE60FC2049F9F /* ServicesTests.swift */,
 				1CC9AB547603B2505717C8E8 /* SeatingPlanVersionTests.swift */,
+				1C454C8AC83AD2C82A45CC89 /* RandomPoolTests.swift */,
 			);
 			path = ClassBuddyTests;
 			sourceTree = "<group>";
@@ -831,6 +836,7 @@
 				D1889581B6454E11A4615727 /* ChecklistCard.swift */,
 				C6F8C58B71A0418207270FEE /* BuddyCard.swift */,
 				BDBFB7BB297D11A087512DFB /* BuddyDrawing.swift */,
+				C7303479B1FA397AF31129B9 /* RandomStudentCard.swift */,
 			);
 			path = Dashboard;
 			sourceTree = "<group>";
@@ -1125,6 +1131,7 @@
 				BB38F6F095BCA61242CDD095 /* SeatingPlanVersions.swift in Sources */,
 				2D42A146E0C98D5AE6FC73D5 /* SeatingPlanVersionMenu.swift in Sources */,
 				087931C7683B73F691494F50 /* BackupRoomSheets.swift in Sources */,
+				57F5C0B9CDED34CA41F7FF54 /* RandomStudentCard.swift in Sources */,
 			);
 		};
 		3B903BDFD3F696EA3281D92D /* Sources */ = {
@@ -1157,6 +1164,7 @@
 				CD9C68972632D01C856B41A8 /* TestDataAndIconPackTests.swift in Sources */,
 				B5266EBA4004C704ECD530A9 /* ServicesTests.swift in Sources */,
 				1872609D4B0FD1135B7559C2 /* SeatingPlanVersionTests.swift in Sources */,
+				AC43BA46DC6AA98346A5BA84 /* RandomPoolTests.swift in Sources */,
 			);
 		};
 		98FAD1F372C5418948B5536D /* Sources */ = {
@@ -1190,7 +1198,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = ClassBuddyWidgets/ClassBuddyWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ClassBuddyWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";
@@ -1268,7 +1276,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
@@ -1342,7 +1350,7 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -1474,7 +1482,7 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_ENTITLEMENTS = ClassBuddyWidgets/ClassBuddyWidgets.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 14;
+				CURRENT_PROJECT_VERSION = 15;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ClassBuddyWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "$(APP_DISPLAY_NAME)";

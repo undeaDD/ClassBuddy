@@ -43,6 +43,7 @@ nonisolated enum IconTheme: Identifiable, Hashable, Sendable {
         .bank: "building.columns",
         .birthday: "birthday.cake",
         .board: "tv",
+        .brain: "brain",
         .bottomTabs: "inset.filled.bottomhalf.rectangle",
         .box: "shippingbox",
         .bug: "ladybug",
@@ -131,6 +132,68 @@ nonisolated enum IconTheme: Identifiable, Hashable, Sendable {
     static let availableSFSymbolNames: [AppIcon: String] = sfSymbolNames.compactMapValues { name in
         UIImage(systemName: name) != nil ? name : nil
     }.merging(sfSymbolFallbackNames.filter { UIImage(systemName: $0.value) != nil }) { original, _ in original }
+
+    /// Durchgestrichene Varianten, die es als SF Symbol nicht gibt: Grundsymbol mit Schrägstrich
+    /// (wie `eye.slash`), einmal gezeichnet.
+    static let sfSymbolSlashedNames: [AppIcon: String] = [
+        .brainSlash: "brain",
+    ]
+
+    static let sfSlashedImages: [AppIcon: UIImage] = sfSymbolSlashedNames.compactMapValues(slashedSymbol)
+
+    /// Zeichnet ein SF Symbol mit Schrägstrich von oben links nach unten rechts; entlang des Strichs
+    /// bleibt eine Lücke im Symbol frei. Ergebnis ist ein Vorlagenbild (färbbar) in 24 pt.
+    static func slashedSymbol(_ name: String) -> UIImage? {
+        let side: CGFloat = 24
+        let configuration = UIImage.SymbolConfiguration(pointSize: 19, weight: .regular)
+        guard let base = UIImage(systemName: name, withConfiguration: configuration) else { return nil }
+        let lineWidth: CGFloat = 1.6
+        let inset: CGFloat = 3
+        // Senkrechter Abstand Strichmitte → Symbol: halbe Strichbreite plus gleich breite Lücke.
+        let offset = (lineWidth / 2 + lineWidth) * 2.squareRoot()
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 8
+        let image = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { context in
+            let cgContext = context.cgContext
+            cgContext.saveGState()
+            let clip = UIBezierPath(rect: CGRect(x: 0, y: 0, width: side, height: side))
+            let band = UIBezierPath()
+            band.move(to: CGPoint(x: -side, y: -side - offset))
+            band.addLine(to: CGPoint(x: 2 * side, y: 2 * side - offset))
+            band.addLine(to: CGPoint(x: 2 * side, y: 2 * side + offset))
+            band.addLine(to: CGPoint(x: -side, y: -side + offset))
+            band.close()
+            clip.append(band)
+            clip.usesEvenOddFillRule = true
+            clip.addClip()
+            base.draw(in: CGRect(
+                x: (side - base.size.width) / 2,
+                y: (side - base.size.height) / 2,
+                width: base.size.width,
+                height: base.size.height
+            ))
+            cgContext.restoreGState()
+            let slash = UIBezierPath()
+            slash.move(to: CGPoint(x: inset, y: inset))
+            slash.addLine(to: CGPoint(x: side - inset, y: side - inset))
+            slash.lineWidth = lineWidth
+            slash.lineCapStyle = .round
+            UIColor.black.setStroke()
+            slash.stroke()
+        }
+        return image.withRenderingMode(.alwaysTemplate)
+    }
+
+    /// SF-Symbol-Bild eines Icons: Systemsymbol, sonst gezeichnete Schrägstrich-Variante.
+    static func sfImage(_ icon: AppIcon) -> Image? {
+        if let name = availableSFSymbolNames[icon] { return Image(systemName: name) }
+        return sfSlashedImages[icon].map { Image(uiImage: $0) }
+    }
+
+    static func sfUIImage(_ icon: AppIcon) -> UIImage? {
+        if let name = availableSFSymbolNames[icon] { return UIImage(systemName: name) }
+        return sfSlashedImages[icon]
+    }
 }
 
 /// Liefert das Bild eines Icons im aktiven Theme. `theme` ist beobachtbar: Views, die beim Zeichnen
@@ -166,7 +229,7 @@ final class IconManager {
         case .builtIn:
             Image(icon.resource)
         case .sfSymbols:
-            IconTheme.availableSFSymbolNames[icon].map { Image(systemName: $0) } ?? Image(icon.resource)
+            IconTheme.sfImage(icon) ?? Image(icon.resource)
         case .pack(let pack):
             packImage(icon, in: pack).map { Image(uiImage: $0) } ?? Image(icon.resource)
         }
@@ -177,7 +240,7 @@ final class IconManager {
         case .builtIn:
             UIImage(resource: icon.resource)
         case .sfSymbols:
-            IconTheme.availableSFSymbolNames[icon].flatMap { UIImage(systemName: $0) } ?? UIImage(resource: icon.resource)
+            IconTheme.sfUIImage(icon) ?? UIImage(resource: icon.resource)
         case .pack(let pack):
             packImage(icon, in: pack) ?? UIImage(resource: icon.resource)
         }
@@ -187,7 +250,7 @@ final class IconManager {
     func preview(_ icon: AppIcon, in theme: IconTheme) -> Image {
         switch theme {
         case .builtIn: Image(icon.resource)
-        case .sfSymbols: IconTheme.availableSFSymbolNames[icon].map { Image(systemName: $0) } ?? Image(icon.resource)
+        case .sfSymbols: IconTheme.sfImage(icon) ?? Image(icon.resource)
         case .pack(let pack): IconPackStore.image(for: icon, in: pack).map { Image(uiImage: $0) } ?? Image(icon.resource)
         }
     }

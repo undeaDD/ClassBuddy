@@ -11,6 +11,8 @@ nonisolated enum AppIcon: String, CaseIterable, Sendable {
     case bookOpen = "book-open"
     case bottomTabs = "bottom-tabs"
     case box = "box"
+    case brainSlash = "brain-slash"
+    case brain = "brain"
     case bug = "bug"
     case calendar = "calendar"
     case check = "check"

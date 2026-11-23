@@ -20,6 +20,8 @@ struct StatCard: View {
     var brand: CardBrand?
     /// Kleiner Zusatz direkt hinter dem Wert (z. B. Temperatur-Tendenz) samt VoiceOver-Text.
     var valueSuffix: (text: String, accessibilityLabel: String)?
+    /// Platz rechts neben Wert und Detail, z. B. für einen eigenen Knopf unten rechts.
+    var trailingInset: CGFloat = 0
     var action: (() -> Void)?
 
     var body: some View {
@@ -63,6 +65,7 @@ struct StatCard: View {
                         .leadingAligned()
                 }
             }
+            .padding(.trailing, trailingInset)
         }
         .cardStyle()
     }
@@ -196,42 +199,6 @@ struct ContentCard: View {
             }
         }
         .cardStyle()
-    }
-}
-
-/// Zufallsauswahl: antippen wählt eine Schülerin / einen Schüler der Klasse.
-struct RandomStudentCard: View {
-    @Environment(\.redactionReasons) private var redactionReasons
-    let students: [Student]
-
-    @State private var picked: Student?
-
-    var body: some View {
-        StatCard(
-            title: DashboardBuiltInCard.randomStudent.title,
-            value: picked.map(Self.shortName) ?? "?",
-            detail: students.isEmpty
-                ? loc("Noch keine Schüler")
-                : (picked == nil ? loc("Antippen zum Auswählen") : loc("Antippen für neue Auswahl")),
-            symbol: DashboardBuiltInCard.randomStudent.symbol
-        ) {
-            pick()
-        }
-        .id(picked?.id)
-        .transition(.scale(scale: 0.96).combined(with: .opacity))
-    }
-
-    private func pick() {
-        // Im Privatsphäre-Modus nicht neu auslosen (Name bleibt ohnehin verborgen).
-        guard !redactionReasons.contains(.privacy) else { return }
-        // Nicht zweimal hintereinander dieselbe Person.
-        let candidates = students.count > 1 ? students.filter { $0.id != picked?.id } : students
-        withAnimation(.bouncy) { picked = candidates.randomElement() }
-        FunStat.randomPicks.increment()
-    }
-
-    static func shortName(_ student: Student) -> String {
-        [student.firstName, student.lastName.first.map { "\($0)." }].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
     }
 }
 
