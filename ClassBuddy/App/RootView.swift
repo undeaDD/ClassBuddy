@@ -6,6 +6,7 @@ import TipKit
 struct RootView: View {
     @Environment(AppSecurity.self) private var security
     @Environment(PurchaseStore.self) private var purchases
+    @Environment(LaunchBook.self) private var book
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @AppStorage(AppAppearance.storageKey) private var appearance: AppAppearance = .system
@@ -67,24 +68,29 @@ struct RootView: View {
                         .appPresentationSizing(.form)
                 }
             }
-            .overlay {
-                if security.isLocked {
-                    LockScreenView()
-                        .transition(.opacity)
-                } else if scenePhase != .active {
-                    PrivacyCoverView()
-                }
+            // Sperre, Klassenbuch und Abdeckung im App-Umschalter: eigenes Fenster, damit auch Sheets verdeckt sind.
+            .background { CoverWindow(cover: cover, isActive: scenePhase == .active) }
+            // Darunter nur der Hintergrund, falls das Fenster im allerersten Moment noch fehlt.
+            .overlay { coverPlaceholder }
+            .onChange(of: security.isLocked) { _, isLocked in
+                guard isLocked else { return }
+                // Offene Tastatur liegt in einem eigenen Fenster über der Sperre.
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                book.close()
             }
-            .animation(.smooth(duration: 0.25), value: security.isLocked)
+            // Erst aufklappen, wenn die Face-ID-Abfrage weg und die App wieder im Vordergrund ist.
+            .onChange(of: !security.isLocked && scenePhase == .active, initial: true) { _, isReady in
+                if isReady { book.open() }
+            }
             #if DEBUG
             // Nur Debug: schwebender Maskottchen-Button unten rechts (Ausprobieren, öffnet das Debug-Menü).
             .overlay(alignment: .bottomTrailing) {
-                if !security.isLocked, scenePhase == .active {
+                if isRevealed, scenePhase == .active {
                     DebugMascotButton(isPhone: Device(horizontalSizeClass: horizontalSizeClass).isPhone)
                 }
             }
             #endif
-            // Toasts über allem, auch über der Sperre (z. B. Fehlermeldungen beim Entsperren).
+            // Toasts über allem (über der Sperre zeigt sie `AppCoverView`).
             .overlay(alignment: .top) { ToastOverlay() }
             .task {
                 // Ältere Daten zuerst umstellen (Grundrisse, Sitzplan-Versionen), dann das Demo-Klassenzimmer.
@@ -144,6 +150,28 @@ struct RootView: View {
 }
 
 extension RootView {
+    /// Entsperrt und das Klassenbuch ganz aufgeklappt: erst jetzt Einführung, Neuigkeiten und Tipps zeigen.
+    private var isRevealed: Bool { !security.isLocked && book.phase == .open }
+
+    private var cover: AppCover? {
+        if book.phase != .open { return .book }
+        if security.isLocked { return .lock }
+        return scenePhase == .active ? nil : .privacy
+    }
+
+    @ViewBuilder
+    private var coverPlaceholder: some View {
+        if book.phase == .closed {
+            Color(.classbookGreen)
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
+        } else if security.isLocked {
+            Rectangle()
+                .fill(.thinMaterial)
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
+        }
+    }
 
     /// iCloud gleicht als einziger Weg automatisch ab, beim Öffnen der App (nur Vollversion bzw. Testphase).
     private func syncICloudOnOpen() {
@@ -155,6 +183,7 @@ extension RootView {
             )
         }
     }
+
     private func perform(_ action: HomeScreenAction) {
         switch action {
         case .calendar: app.open(.calendar)
@@ -168,7 +197,7 @@ extension RootView {
         #if DEBUG
         if ScreenshotMode.isActive { return false }
         #endif
-        return showsTips && hasCompletedOnboarding && !security.isLocked && scenePhase == .active
+        return showsTips && hasCompletedOnboarding && isRevealed && scenePhase == .active
             && !whatsNewBinding.wrappedValue && onboardingMode == nil
     }
 
@@ -196,7 +225,7 @@ extension RootView {
         Binding(
             get: {
                 guard let release = WhatsNew.current else { return false }
-                return hasCompletedOnboarding && !security.isLocked && lastSeenWhatsNew != release.version
+                return hasCompletedOnboarding && isRevealed && lastSeenWhatsNew != release.version
                     && !purchases.status.requiresChoice
             },
             set: { isPresented in
@@ -208,7 +237,7 @@ extension RootView {
     private func onboardingBinding(isPhone: Bool) -> Binding<Bool> {
         Binding(
             get: {
-                onboardingMode != nil && !security.isLocked
+                onboardingMode != nil && isRevealed
                     && Device(horizontalSizeClass: horizontalSizeClass).isPhone == isPhone
             },
             // Nur die Kaufseite von der Kachel lässt sich wegwischen (iPad-Sheet).

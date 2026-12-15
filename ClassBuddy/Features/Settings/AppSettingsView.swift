@@ -67,6 +67,8 @@ enum AppPreference {
     static let padUsesPhoneTabBar = "app.padUsesPhoneTabBar"
     /// Tipps für neue Nutzer (TipKit, Standard: an).
     static let showsTips = "app.showsTips"
+    /// Klassenbuch klappt beim Start und nach dem Entsperren auf (Standard: an), siehe `LaunchBook`.
+    static let showsBookAnimation = "app.showsBookAnimation"
     /// Schuleinstellungen mindestens einmal geöffnet (Einrichtungs-Tipp „Stundenraster und Pausen“).
     static let hasOpenedSchoolSettings = "app.hasOpenedSchoolSettings"
 }
@@ -87,6 +89,7 @@ struct AppSettingsView: View {
     @AppStorage(AppPreference.timerVibratesOnly) private var timerVibratesOnly = false
     @AppStorage(AppPreference.padUsesPhoneTabBar) private var padUsesPhoneTabBar = false
     @AppStorage(AppPreference.showsTips) private var showsTips = true
+    @AppStorage(AppPreference.showsBookAnimation) private var showsBookAnimation = true
     @AppStorage(AppLanguage.storageKey) private var language: AppLanguage = .system
     @AppStorage(AppAccent.storageKey) private var accent = AppAccent.defaultValue
 
@@ -182,6 +185,9 @@ struct AppSettingsView: View {
                 .pickerStyle(.menu)
                 AccentColorRow(selection: $accent)
                 AppIconRow()
+                Toggle(isOn: $showsBookAnimation) {
+                    Label("Animation beim Öffnen", icon: .bookOpen)
+                }
                 Toggle(isOn: $hidesTabLabels) {
                     Label("Tab-Titel ausblenden", icon: .label)
                 }

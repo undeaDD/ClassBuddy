@@ -40,7 +40,7 @@ final class PurchaseStore {
     nonisolated static let fullVersionID = "de.devsforge.ClassBuddy.full"
     nonisolated static let trialID = "de.devsforge.ClassBuddy.trial"
 
-    private(set) var status: PurchaseStatus = .loading
+    private(set) var status: PurchaseStatus = PurchaseStore.isEverythingFree ? .purchased : .loading
     private(set) var fullVersion: Product?
     private(set) var trial: Product?
     /// Kauf oder Wiederherstellen läuft (Buttons gesperrt, Fortschritt in der Karte).
@@ -50,11 +50,11 @@ final class PurchaseStore {
     private var trialStart: Date?
     private var updates: Task<Void, Never>?
 
-    #if TESTFLIGHT_UNLOCKED
-    /// Nur Archive mit dem Flag `TESTFLIGHT_UNLOCKED` (TestFlight-Uploads): Vollversion ohne Kauf. Zusätzlich nur in der
-    /// Sandbox, damit ein versehentlich eingereichter Build im App Store trotzdem die Kaufseite zeigt.
-    /// Der Build für die App-Prüfung wird ohne Flag archiviert (die Prüfer müssen die Käufe sehen).
-    private var isTestFlightUnlocked = false
+    /// Build-Einstellung `ALL_FEATURES_FREE` (Config/Base.xcconfig): alles frei, nirgends eine Kaufseite.
+    #if ALL_FEATURES_FREE
+    nonisolated static let isEverythingFree = true
+    #else
+    nonisolated static let isEverythingFree = false
     #endif
 
     #if DEBUG
@@ -83,11 +83,10 @@ final class PurchaseStore {
 
     /// Produkte (Preise) und Berechtigungen laden. Auch beim Wechsel in den Vordergrund, damit der Tageszähler stimmt.
     func load() async {
-        #if TESTFLIGHT_UNLOCKED
-        if !isTestFlightUnlocked, let transaction = try? await AppTransaction.shared {
-            isTestFlightUnlocked = transaction.unsafePayloadValue.environment == .sandbox
+        guard !Self.isEverythingFree else {
+            refreshStatus()
+            return
         }
-        #endif
         if fullVersion == nil || trial == nil {
             let products = (try? await Product.products(for: [Self.fullVersionID, Self.trialID])) ?? []
             fullVersion = products.first { $0.id == Self.fullVersionID }
@@ -119,13 +118,7 @@ final class PurchaseStore {
             return
         }
         #endif
-        #if TESTFLIGHT_UNLOCKED
-        if isTestFlightUnlocked {
-            status = .purchased
-            return
-        }
-        #endif
-        status = .from(hasFullVersion: hasFullVersion, trialStart: trialStart)
+        status = .from(hasFullVersion: hasFullVersion || Self.isEverythingFree, trialStart: trialStart)
     }
 
     enum Outcome {

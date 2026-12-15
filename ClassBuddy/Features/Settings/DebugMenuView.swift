@@ -11,6 +11,7 @@ struct DebugMenuView: View {
     @Environment(SchoolSettings.self) private var settings
     @Environment(ToastCenter.self) private var toasts
     @Environment(PurchaseStore.self) private var purchases
+    @Environment(LaunchBook.self) private var book
     @Query private var classes: [SchoolClass]
 
     @AppStorage(DebugMascotButton.storageKey) private var showsMascotButton = false
@@ -99,6 +100,9 @@ struct DebugMenuView: View {
                 }
                 DebugActionRow(title: loc("Sperrbildschirm mit Fehlermeldung"), icon: .fingerprintLockCircle) {
                     isLockPreviewPresented = true
+                }
+                DebugActionRow(title: loc("Klassenbuch aufklappen"), icon: .bookOpen) {
+                    book.replay()
                 }
                 DebugActionRow(title: loc("Privatsphäre-Abdeckung"), icon: .eyeClosed) {
                     isPrivacyCoverPresented = true

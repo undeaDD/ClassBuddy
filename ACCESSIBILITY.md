@@ -25,7 +25,8 @@ screens inherit the iOS/iPadOS accessibility behaviour (VoiceOver, Voice Control
   (big icon and title), as in the system tab bar
 - Light and dark mode, plus a selectable accent colour (*Einstellungen → App-Einstellungen*)
 - Icon style can be switched between Iconoir, SF Symbols and installed icon packs (*Einstellungen → App-Einstellungen → Icons*)
-- **Reduce Motion:** animations such as the wiggling cards in *Anordnen* mode and the tab bar transitions are turned off
+- **Reduce Motion:** animations such as the wiggling cards in *Anordnen* mode, the opening class register and the tab bar transitions are turned off
+- The opening class register can also be turned off on its own (*Einstellungen → App-Einstellungen → Animation beim Öffnen*)
 - **Reduce Transparency** and **Increase Contrast** are respected by the app's own tab bar (solid background, stronger border)
 
 **Motor and input**

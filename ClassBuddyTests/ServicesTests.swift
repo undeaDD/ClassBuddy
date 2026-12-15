@@ -242,6 +242,47 @@ struct ServicesTests {
         #expect(security.isLocked == security.isAppLockEnabled || security.isLocked)
     }
 
+    @Test("Klassenbuch: zu beim Start, klappt einmal auf, ausgeschaltet bleibt es offen")
+    func launchBook() {
+        var isEnabled = true
+        let book = LaunchBook { isEnabled }
+        #expect(book.phase == .closed && book.isFirstOpening)
+        book.open()
+        #expect(book.phase == .opening)
+        book.finish()
+        #expect(book.phase == .open && !book.isFirstOpening)
+        book.open()
+        #expect(book.phase == .open)
+
+        // Sperren mitten im Aufklappen klappt sofort wieder zu.
+        book.close()
+        book.open()
+        book.close()
+        #expect(book.phase == .closed)
+
+        isEnabled = false
+        book.open()
+        #expect(book.phase == .open)
+        book.close()
+        #expect(book.phase == .open)
+        #expect(LaunchBook { false }.phase == .open)
+    }
+
+    @Test("Klassenbuch: Deckel verdeckt anfangs alles und ist am Ende ganz aus dem Bild", arguments: [
+        CGSize(width: 393, height: 852), CGSize(width: 852, height: 393),
+        CGSize(width: 1194, height: 834), CGSize(width: 1032, height: 1376), CGSize(width: 320, height: 1024),
+    ])
+    func launchBookGeometry(size: CGSize) {
+        #expect(BoardGeometry(size: size, progress: 0).visibleEdgeX >= size.width)
+        #expect(BoardGeometry(size: size, progress: 1).visibleEdgeX < 0)
+        // Das Fenster verschwindet schon vor dem Ende der Feder: Der Deckel muss dann draußen sein und draußen bleiben.
+        let spring = LaunchBook { true }.spring
+        for step in stride(from: 0.65, through: 2, by: 0.05) {
+            let progress = spring.value(target: 1.0, time: spring.duration * step)
+            #expect(BoardGeometry(size: size, progress: progress).visibleEdgeX < 0)
+        }
+    }
+
     @Test("Sprache und Datumsformate in der App-Sprache")
     func languageAndDates() {
         #expect(AppLanguage.allCases.allSatisfy { !$0.title.isEmpty && !$0.backupTitle.isEmpty })

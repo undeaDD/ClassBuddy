@@ -158,6 +158,9 @@
 		CAC28EE70B7409F7BD7D9B12 /* BackupImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CAFCF358CAD39F2E3388BA0 /* BackupImport.swift */; };
 		CD9C68972632D01C856B41A8 /* TestDataAndIconPackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0AA9B2B39044B62B5604CF7 /* TestDataAndIconPackTests.swift */; };
 		CF8B035E3B96D2066F86EF0C /* ClassBadge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8737C4298AA78E18F6D25A7E /* ClassBadge.swift */; };
+		A287555DD9E04BE396C0FA25 /* LaunchBook.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDD0CA1DF96DC076F4FB38E5 /* LaunchBook.swift */; };
+		070409CB091432EBA483D6BF /* LaunchBookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF3C83BD5368BE286D4DA605 /* LaunchBookView.swift */; };
+		163481B95875C1BF1DBF6DE5 /* CoverWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7194B757C4B3136663D79660 /* CoverWindow.swift */; };
 		CFC662C915651365B61DB760 /* PurchaseViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEEA3C0033056F308824AC64 /* PurchaseViews.swift */; };
 		D1B0057A9E3C4F21A8B6C001 /* DailyBoost.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B0057A9E3C4F21A8B6C002 /* DailyBoost.swift */; };
 		D1B0057A9E3C4F21A8B6C003 /* WhatsNewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B0057A9E3C4F21A8B6C004 /* WhatsNewView.swift */; };
@@ -382,6 +385,9 @@
 		BE36BC30A358BA23E476BCEC /* PhoneTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneTabView.swift; sourceTree = "<group>"; };
 		BEA3B5CD9197C415EA1E2EC1 /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
 		BEBED09FDCA34E3F8AE55F15 /* RecordExports.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecordExports.swift; sourceTree = "<group>"; };
+		EDD0CA1DF96DC076F4FB38E5 /* LaunchBook.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LaunchBook.swift; sourceTree = "<group>"; };
+		BF3C83BD5368BE286D4DA605 /* LaunchBookView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LaunchBookView.swift; sourceTree = "<group>"; };
+		7194B757C4B3136663D79660 /* CoverWindow.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CoverWindow.swift; sourceTree = "<group>"; };
 		BEEA3C0033056F308824AC64 /* PurchaseViews.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PurchaseViews.swift; sourceTree = "<group>"; };
 		C0EAD7BE6DF9D3E045D974BF /* LessonGridTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonGridTests.swift; sourceTree = "<group>"; };
 		C178880D75ED2AE4F6900431 /* privacy.en.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; path = privacy.en.html; sourceTree = "<group>"; };
@@ -530,6 +536,9 @@
 				D1B0057A9E3C4F21A8B6C004 /* WhatsNewView.swift */,
 				CC207FD7AA20E6D23483428B /* AppTips.swift */,
 				AA95490E9EDDAD8E94432575 /* PurchaseStore.swift */,
+				EDD0CA1DF96DC076F4FB38E5 /* LaunchBook.swift */,
+				BF3C83BD5368BE286D4DA605 /* LaunchBookView.swift */,
+				7194B757C4B3136663D79660 /* CoverWindow.swift */,
 				BEEA3C0033056F308824AC64 /* PurchaseViews.swift */,
 			);
 			path = App;
@@ -1124,6 +1133,9 @@
 				BEE70CE0D08B4CB3770CD202 /* LegacyHTMLView.swift in Sources */,
 				B2B3D7322C3EDF1D155A2949 /* AppTips.swift in Sources */,
 				B22BCDD80125192BC9E98904 /* PurchaseStore.swift in Sources */,
+				A287555DD9E04BE396C0FA25 /* LaunchBook.swift in Sources */,
+				070409CB091432EBA483D6BF /* LaunchBookView.swift in Sources */,
+				163481B95875C1BF1DBF6DE5 /* CoverWindow.swift in Sources */,
 				CFC662C915651365B61DB760 /* PurchaseViews.swift in Sources */,
 				F1DF81A7A1E5B67C9C9C301E /* BuddyCard.swift in Sources */,
 				A1CDDD7139E705D8B6E6E17B /* BuddyDrawing.swift in Sources */,
@@ -1304,7 +1316,7 @@
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -1401,7 +1413,6 @@
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ClassBuddy gleicht Ihre gekoppelten Geräte direkt im WLAN ab, ohne Server.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Das Mikrofon misst nur die Lautstärke im Raum für die Lautstärke-Ampel. Es wird nichts aufgenommen oder gespeichert.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -1438,7 +1449,6 @@
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "ClassBuddy gleicht Ihre gekoppelten Geräte direkt im WLAN ab, ohne Server.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Das Mikrofon misst nur die Lautstärke im Raum für die Lautstärke-Ampel. Es wird nichts aufgenommen oder gespeichert.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (

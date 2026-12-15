@@ -16,4 +16,13 @@ APP_DISPLAY_NAME = ClassBuddy
 // aus der Bundle-ID ab (WidgetSchedule.appGroup): immer group.<APP_BUNDLE_ID>.
 APP_GROUP_ID = group.$(APP_BUNDLE_ID)
 
+// Alle Funktionen ohne Kauf (YES/NO). YES: keine Kaufseite, keine Testphasen-Kachel, kein StoreKit-Abruf.
+// Die In-App-Käufe bleiben im Code und kommen mit NO zurück. Hier immer NO lassen, damit kein Store-Build
+// versehentlich kostenlos ist; für TestFlight beim Archivieren übergeben:
+//   xcodebuild archive … ALL_FEATURES_FREE=YES
+// Zum Ausprobieren auf dem eigenen Gerät in Config/Local.xcconfig setzen.
+ALL_FEATURES_FREE = NO
+FREE_FEATURES_CONDITION_YES = ALL_FEATURES_FREE
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = $(inherited) $(FREE_FEATURES_CONDITION_$(ALL_FEATURES_FREE))
+
 #include? "Local.xcconfig"

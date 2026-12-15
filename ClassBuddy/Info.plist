@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- Startbildschirm in der Farbe des Klassenbuchs, geht nahtlos in LaunchBookView über. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>ClassbookGreen</string>
+	</dict>
 	<!-- Lokaler Sync (LocalSyncService.serviceType); alles andere erzeugt Xcode aus den Build-Einstellungen. -->
 	<key>NSBonjourServices</key>
 	<array>
