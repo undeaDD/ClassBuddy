@@ -123,7 +123,12 @@ enum RoomLayouts {
         return room.seatingPlans.filter { $0.effectiveLayout?.id == layout.id }
     }
 
+    /// Neuer Standard des Raums. Versionen ohne eigenen Grundriss (nutzen den Standard) behalten den bisherigen,
+    /// sonst verlören sie ihre Plätze.
     static func setStandard(_ layout: RoomLayout) {
+        if let room = layout.room, let previous = room.standardLayout, previous.id != layout.id {
+            for version in room.seatingPlans where version.layout == nil { version.layout = previous }
+        }
         for other in layout.room?.layouts ?? [] where other.isStandard != (other.id == layout.id) {
             other.isStandard = other.id == layout.id
         }

@@ -108,22 +108,31 @@ extension Backup.Importer {
             } else {
                 room.replaceElements(with: standardShapes, in: context)
             }
-            for layoutRow in roomLayouts where layoutRow["ID"] != standardRow?["ID"] {
+            for (index, layoutRow) in roomLayouts.enumerated() where layoutRow["ID"] != standardRow?["ID"] {
                 guard let shapes = Self.shapes(from: elementsByLayout[layoutRow["ID"]] ?? []), RoomValidation.isValid(shapes) else {
                     summary.invalidRooms.append("\(name) (\(layoutRow["Name"]))")
                     continue
                 }
-                insertLayout(layoutRow, isStandard: false, shapes: shapes, in: room)
+                insertLayout(layoutRow, isStandard: false, shapes: shapes, in: room, index: index)
             }
             roomsByID[id] = room
             summary.rooms += 1
         }
     }
 
-    private mutating func insertLayout(_ row: Backup.Table.Row, isStandard: Bool, shapes: [RoomShape], in room: Room) {
+    /// Erstellt-Datum einer Zeile. Die Datei kennt nur Minuten: Millisekunden aus der Zeilennummer erhalten die
+    /// Reihenfolge von Einträgen derselben Minute.
+    private static func createdAt(_ row: Backup.Table.Row, index: Int, fallback: Date) -> Date {
+        (Backup.Cell.parseDateTime(row["Erstellt"]) ?? fallback).addingTimeInterval(Double(index) / 1000)
+    }
+
+    private mutating func insertLayout(
+        _ row: Backup.Table.Row, isStandard: Bool, shapes: [RoomShape], in room: Room, index: Int = 0
+    ) {
         let id = UUID(uuidString: row["ID"]).flatMap { layoutsByID[$0] == nil ? $0 : nil } ?? UUID()
         let layout = RoomLayout(
-            id: id, name: row["Name"], isStandard: isStandard, createdAt: Backup.Cell.parseDateTime(row["Erstellt"]) ?? room.createdAt
+            id: id, name: row["Name"], isStandard: isStandard,
+            createdAt: Self.createdAt(row, index: index, fallback: room.createdAt)
         )
         context.insert(layout)
         layout.room = room
@@ -135,7 +144,7 @@ extension Backup.Importer {
     /// entfallen. Plätze ohne bekannte Version kommen in die aktive Version (ältere Exporte: „Version 1“).
     mutating func importSeats(_ rows: [Backup.Table.Row], versions versionRows: [Backup.Table.Row]) {
         var versionsByID: [UUID: SeatingPlanVersion] = [:]
-        for row in versionRows {
+        for (index, row) in versionRows.enumerated() {
             guard let room = UUID(uuidString: row["Raum-ID"]).flatMap({ roomsByID[$0] }),
                   let schoolClass = UUID(uuidString: row["Klassen-ID"]).flatMap({ classesByID[$0] })
             else { continue }
@@ -143,7 +152,7 @@ extension Backup.Importer {
             let layout = UUID(uuidString: row["Grundriss-ID"]).flatMap { layoutsByID[$0] }.flatMap { $0.room?.id == room.id ? $0 : nil }
             let version = SeatingPlanVersion(
                 id: id, name: row["Name"], note: row["Notiz"], isActive: Backup.Cell.parseBool(row["Aktiv"]) ?? false,
-                createdAt: Backup.Cell.parseDateTime(row["Erstellt"]) ?? .now
+                createdAt: Self.createdAt(row, index: index, fallback: .now)
             )
             context.insert(version)
             version.room = room

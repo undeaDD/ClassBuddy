@@ -340,3 +340,42 @@ struct SyncTests {
         }
     }
 }
+
+// MARK: Sitzplan
+
+extension SyncTests {
+    @Test("Sitzplan auf zwei Geräten gleichzeitig geändert: danach überall derselbe Plan, jeder Schüler einmal")
+    func concurrentSeating() throws {
+        let deviceA = try Self.makeDevice(), deviceB = try Self.makeDevice()
+        let room = Room(name: "R 1"), schoolClass = SchoolClass(shortName: "7b")
+        deviceA.insert(room)
+        deviceA.insert(schoolClass)
+        room.replaceElements(with: (0..<3).map { index in
+            let x = 3 * index
+            return RoomShape(kind: .table, points: [
+                GridPoint(x, 0), GridPoint(x + 2, 0), GridPoint(x + 2, 1), GridPoint(x, 1), GridPoint(x, 0),
+            ])
+        }, in: deviceA)
+        let student = Student(firstName: "Emma", lastName: "S")
+        deviceA.insert(student)
+        student.schoolClass = schoolClass
+        let version = SeatingPlanVersions.ensureActive(in: room, schoolClass: schoolClass, context: deviceA)
+        let tables = SeatingPlan.tables(in: version.effectiveLayout)
+        SeatingPlan.assign(student, to: tables[0], in: version, context: deviceA)
+        try deviceA.save()
+        try Self.sync(from: deviceA, to: deviceB)
+
+        // Ohne Verbindung: A setzt Emma auf den zweiten Tisch, danach B auf den dritten.
+        SeatingPlan.move(student, to: tables[1], in: version, context: deviceA)
+        try deviceA.save()
+        let versionB = try #require(try deviceB.fetch(FetchDescriptor<SeatingPlanVersion>()).first)
+        let studentB = try #require(try deviceB.fetch(FetchDescriptor<Student>()).first)
+        SeatingPlan.move(studentB, to: SeatingPlan.tables(in: versionB.effectiveLayout)[2], in: versionB, context: deviceB)
+        try deviceB.save()
+        try Self.sync(from: deviceA, to: deviceB)
+        try Self.sync(from: deviceB, to: deviceA)
+
+        #expect(SeatingPlan.occupants(in: version).mapValues(\.id) == [tables[2].id: student.id])
+        #expect(SeatingPlan.occupants(in: versionB).mapValues(\.id) == [tables[2].id: student.id])
+    }
+}

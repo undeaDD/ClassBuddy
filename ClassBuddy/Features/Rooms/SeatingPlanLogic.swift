@@ -10,13 +10,18 @@ enum SeatingPlan {
     }
 
     /// Tisch-ID → Schüler auf diesem Tisch (nur Tische des Grundrisses der Version, nur Schüler ihrer Klasse).
+    /// Nach einem Sync kann ein Schüler auf zwei Tischen oder ein Tisch doppelt besetzt sein (beide Geräte haben ohne
+    /// Verbindung umgesetzt): Wie überall gilt der neuere Stand, jeder Schüler und jeder Tisch kommt höchstens einmal vor.
     static func occupants(in version: SeatingPlanVersion?) -> [UUID: Student] {
         guard let version else { return [:] }
         let tableIDs = Set(tables(in: version.effectiveLayout).map(\.id))
         var result: [UUID: Student] = [:]
-        for assignment in version.assignments.sorted(by: { $0.createdAt < $1.createdAt }) {
+        var seated: Set<UUID> = []
+        let newestFirst = version.assignments.sorted { ($0.createdAt, $0.id.uuidString) > ($1.createdAt, $1.id.uuidString) }
+        for assignment in newestFirst {
             guard let table = assignment.element, tableIDs.contains(table.id), result[table.id] == nil,
-                  let student = assignment.student, student.schoolClass?.id == version.schoolClass?.id
+                  let student = assignment.student, student.schoolClass?.id == version.schoolClass?.id,
+                  seated.insert(student.id).inserted
             else { continue }
             result[table.id] = student
         }
@@ -39,9 +44,12 @@ enum SeatingPlan {
     /// Zieht einen Schüler auf einen Tisch (aus der Liste oder von einem anderen Tisch).
     /// Kommt er von einem anderen Tisch und sitzt auf dem Ziel schon jemand, tauschen beide die Plätze.
     static func move(_ student: Student, to table: RoomElement, in version: SeatingPlanVersion, context: ModelContext) {
-        let previous = version.assignments.first { $0.student?.id == student.id }?.element
-        guard previous?.id != table.id else { return }
-        let other = version.assignments.first { $0.element?.id == table.id }?.student
+        // Nur sichtbare Plätze zählen, nicht Reste nach einem Sync oder von Schülern, die die Klasse gewechselt haben.
+        let seats = occupants(in: version)
+        let previousID = seats.first { $0.value.id == student.id }?.key
+        guard previousID != table.id else { return }
+        let previous = tables(in: version.effectiveLayout).first { $0.id == previousID }
+        let other = seats[table.id]
         assign(student, to: table, in: version, context: context)
         if let other, let previous {
             assign(other, to: previous, in: version, context: context)
