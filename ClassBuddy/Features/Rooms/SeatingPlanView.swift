@@ -254,11 +254,14 @@ struct SeatingPlanView: View {
         .overlay(alignment: .topLeading) {
             if !unobservedTables.isEmpty {
                 UnobservedLegend()
+                    .allowsHitTesting(false)
             }
         }
         .overlay(alignment: .topTrailing) {
             if let note = version?.note.nonEmpty {
+                // Nur Anzeige: Schüler auf Tischen darunter lassen sich weiter antippen, ziehen und dort ablegen.
                 versionNote(note)
+                    .allowsHitTesting(false)
             }
         }
         .animation(.smooth, value: quickStudent?.id)
